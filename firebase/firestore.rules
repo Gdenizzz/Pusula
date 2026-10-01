@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+    }
+    function validProduct() {
+      let p = request.resource.data;
+      return p.keys().hasAll(['name', 'category', 'description', 'priceKurus', 'stock', 'isOnSale'])
+        && p.name is string && p.name.size() > 0
+        && p.category is string && p.category.size() > 0
+        && p.description is string
+        && p.priceKurus is int && p.priceKurus >= 0 && p.priceKurus <= 100000000
+        && p.stock is int && p.stock >= 0 && p.stock <= 1000000
+        && p.isOnSale is bool;
+    }
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+    match /products/{productId} {
+      allow read: if signedIn() && (admin() || resource.data.isOnSale == true);
+      allow create, update: if admin() && validProduct();
+      allow delete: if admin();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
