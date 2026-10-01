@@ -40,13 +40,7 @@ fun AuthPanel(controller: AuthController) {
                 TextButton(onClick = { email = account.email; mode = "reset"; controller.clearMessage() }, enabled = !controller.busy) { Text("Şifremi unuttum") }
                 TextButton(onClick = { controller.signOut(); mode = "login"; email = "" }, enabled = !controller.busy) { Text("Başka hesapla giriş yap") }
             } else if (account != null) {
-                Text("Hesabım", style = MaterialTheme.typography.titleLarge)
-                Text(account.email)
-                Text("✓ E-posta doğrulandı", color = MaterialTheme.colorScheme.primary)
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Ad soyad") }, enabled = !controller.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
-                Button(onClick = { controller.updateName(name) }, enabled = !controller.busy && name.trim() != account.name, modifier = Modifier.fillMaxWidth()) { Text("Ad soyadını kaydet") }
-                OutlinedButton(onClick = { email = account.email; mode = "reset"; controller.clearMessage() }, enabled = !controller.busy, modifier = Modifier.fillMaxWidth()) { Text("Şifremi sıfırla") }
-                TextButton(onClick = { controller.signOut(); mode = "login"; email = ""; name = "" }, enabled = !controller.busy) { Text("Çıkış yap") }
+                AccountSettings(controller, account)
             } else {
                 Text(when (mode) { "register" -> "Hesap oluştur"; "reset" -> "Şifreni sıfırla"; else -> "Pusula'ya giriş yap" }, style = MaterialTheme.typography.titleLarge)
                 if (mode == "register") OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Ad soyad") }, enabled = !controller.busy, singleLine = true, modifier = Modifier.fillMaxWidth())

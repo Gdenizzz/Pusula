@@ -47,6 +47,8 @@ fun PusulaApp() {
         authController.start()
         onDispose { authController.stop() }
     }
+    var adminExpanded by remember { mutableStateOf(false) }
+    var seedConfirmation by remember { mutableStateOf(false) }
     var showOrders by rememberSaveable { mutableStateOf(false) }
     var adminOrders by rememberSaveable { mutableStateOf(false) }
     var checkout by remember { mutableStateOf(false) }
@@ -110,6 +112,7 @@ fun PusulaApp() {
     )
     LaunchedEffect(authController.account?.uid) {
         checkout = false
+        adminExpanded = false; seedConfirmation = false
         showAdmin = false
         showOrders = false
         adminOrders = false
@@ -133,6 +136,7 @@ fun PusulaApp() {
             }
             return@MaterialTheme
         }
+        if (seedConfirmation) AlertDialog(onDismissRequest = { seedConfirmation = false }, title = { Text("Örnek ürünleri ekle") }, text = { Text("10 örnek ürünün eksik olanları veritabanına eklenecek. Mevcut ürünler değiştirilmeyecek.") }, confirmButton = { TextButton(onClick = { seedConfirmation = false; catalog.seedProducts() }) { Text("Örnek ürünleri ekle") } }, dismissButton = { OutlinedButton(onClick = { seedConfirmation = false }) { Text("Vazgeç") } })
         if (checkout) AlertDialog(onDismissRequest = { if (!orders.busy) checkout = false },
             title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
             confirmButton = { Button(enabled = !orders.busy, onClick = { orders.create(cart.toMap(), catalog.products, authController.account?.name.orEmpty()) { cart.clear(); preferences.saveCart(emptyMap()); checkout = false; showOrders = true; adminOrders = false } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
@@ -260,17 +264,40 @@ fun PusulaApp() {
                         }
                     }
                     else -> {
-                        item { Heading("Sana özel Pusula", "Görünümünü kendine göre düzenle.") }
-                        item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text("Koyu tema", modifier = Modifier.weight(1f)); Switch(checked = dark, onCheckedChange = { dark = it; preferences.saveDarkTheme(it) }) } }
-                        item { Text("${favorites.size} favori kamp alanı · ${cart.values.sum()} ürün sepette", style = MaterialTheme.typography.bodyLarge) }
-                        item { Button(onClick = { showOrders = true; adminOrders = false }, modifier = Modifier.fillMaxWidth()) { Text("Siparişlerim →") } }
+                        item { Heading("Profilim", "Hesabın, siparişlerin ve tercihlerin.") }
                         item { AuthPanel(authController) }
+                        item {
+                            Card(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text("Kamp hazırlığım", style = MaterialTheme.typography.titleMedium)
+                                    Text("${favorites.size} favori kamp alanı · ${cart.values.sum()} ürün sepette")
+                                    Button(onClick = { showOrders = true; adminOrders = false }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siparişlerim →") }
+                                    OutlinedButton(onClick = { favoritesOnly = true; tab = 1 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favori kamp alanlarım →") }
+                                }
+                            }
+                        }
+                        item {
+                            Card(Modifier.fillMaxWidth()) {
+                                Row(Modifier.padding(18.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) { Text("Görünüm", style = MaterialTheme.typography.titleMedium); Text("Koyu tema", style = MaterialTheme.typography.bodyMedium) }
+                                    Switch(checked = dark, onCheckedChange = { dark = it; preferences.saveDarkTheme(it) })
+                                }
+                            }
+                        }
                         if (catalog.isAdmin) item {
-                            OutlinedButton(onClick = { showOrders = true; adminOrders = true }, modifier = Modifier.fillMaxWidth()) { Text("Admin · Sipariş yönetimi") }
-                            Button(onClick = { showAdmin = true }, modifier = Modifier.fillMaxWidth()) { Text("Admin · Ürün yönetimi") }
-                            InfoCard("Admin başlangıç verileri", "10 örnek ürünü Firestore veritabanına ekleyebilirsin. Var olan kayıtlar değiştirilmez.")
-                            Button(onClick = { catalog.seedProducts() }, enabled = !catalog.seeding) { Text(if (catalog.seeding) "Ürünler ekleniyor…" else "Örnek ürünleri ekle") }
-                            catalog.seedMessage?.let { Text(it) }
+                            Card(Modifier.fillMaxWidth().animateContentSize()) {
+                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    OutlinedButton(onClick = { adminExpanded = !adminExpanded }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text(if (adminExpanded) "Yönetici araçlarını kapat ↑" else "Yönetici araçları ↓") }
+                                    if (adminExpanded) {
+                                        Text("Yönetici işlemleri", style = MaterialTheme.typography.titleMedium)
+                                        Button(onClick = { showOrders = true; adminOrders = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Sipariş yönetimi →") }
+                                        OutlinedButton(onClick = { showAdmin = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Ürün yönetimi →") }
+                                        HorizontalDivider()
+                                        TextButton(onClick = { seedConfirmation = true }, enabled = !catalog.seeding, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (catalog.seeding) "Örnek veriler ekleniyor…" else "Örnek veri araçları…") }
+                                        catalog.seedMessage?.let { Text(it) }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

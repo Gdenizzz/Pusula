@@ -75,3 +75,5 @@ Stok senkronizasyonu: sepete ekleme stok düşürmez. Onay bekleyen siparişler 
 ## Saat ve mağaza düzeni
 
 Siparişler Firestore sunucu zamanıyla kaydedilir ve cihaz saat diliminden bağımsız olarak Europe/Istanbul saat diliminde gösterilir. Saat dilimi ve gün değişimi için iki test eklendi. Mağaza ürünleri iki sütunlu kartlar halinde gösterilir. Geri dönüş düğmeleri tam genişlikte ve en az 52 dp yüksekliktedir. Üst Pusula başlığı mağazanın ana görünümüne döner ve ürün arama/kategori filtrelerini sıfırlar. Adminin kendi siparişini onaylaması kullanıcının isteğiyle şimdilik test için açık kalmıştır. Son kontrol: APK derlemesi ve 24 birim testi başarılı.
+
+Profil ekranı hesap özeti, kamp hazırlığı (siparişler/favoriler), görünüm ve açılır yönetici araçlarına ayrıldı. Ad düzenleme, şifre sıfırlama ve çıkış Hesap ayarları penceresine taşındı. Şifre sıfırlama e-postası ve çıkış ayrı onay gerektirir; Vazgeç veya geri hareketi işlem yapmadan döner. Örnek ürün ekleme de açıklamalı onay gerektirir. APK derlemesi ve mevcut 24 test başarılı; onay pencerelerinin emülatörde kullanıcı tarafından denenmesi gerekir.
