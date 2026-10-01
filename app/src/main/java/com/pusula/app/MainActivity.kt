@@ -129,7 +129,7 @@ fun PusulaApp() {
             return@MaterialTheme
         }
         if (checkout) AlertDialog(onDismissRequest = { if (!orders.busy) checkout = false },
-            title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz. Bir sipariş en fazla 5 farklı ürün içerebilir."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
+            title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
             confirmButton = { Button(enabled = !orders.busy, onClick = { orders.create(cart.toMap(), catalog.products, authController.account?.name.orEmpty()) { cart.clear(); preferences.saveCart(emptyMap()); checkout = false; showOrders = true; adminOrders = false } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
             dismissButton = { TextButton(enabled = !orders.busy, onClick = { checkout = false }) { Text("Sepete dön") } })
         Scaffold(
@@ -246,8 +246,7 @@ fun PusulaApp() {
                             item { Text("Toplam: ${money(cartTotal(cart, catalog.products))}", style = MaterialTheme.typography.titleLarge) }
                             item {
                                 orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                                Button(onClick = { checkout = true }, enabled = !orders.busy && catalog.confirmed && cart.size <= 5, modifier = Modifier.fillMaxWidth()) { Text("Siparişi tamamla") }
-                                if (cart.size > 5) Text("Bir sipariş en fazla 5 farklı ürün içerebilir.")
+                                Button(onClick = { checkout = true }, enabled = !orders.busy && catalog.confirmed, modifier = Modifier.fillMaxWidth()) { Text("Siparişi tamamla") }
                                 Text("Stok ve fiyat onay sırasında tekrar kontrol edilir.", style = MaterialTheme.typography.bodySmall)
                             }
                         }

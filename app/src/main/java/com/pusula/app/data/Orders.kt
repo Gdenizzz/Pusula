@@ -6,7 +6,7 @@ import com.google.firebase.firestore.*
 data class OrderLine(val productId: String, val name: String, val quantity: Int, val priceKurus: Long)
 data class Order(val id: String, val ownerUid: String, val customerName: String, val status: String, val lines: List<OrderLine>, val totalKurus: Long, val createdAt: Long)
 fun orderLines(cart: Map<String, Int>, products: List<Product>): List<OrderLine> {
-    require(cart.size in 1..5) { "Bir siparişe en fazla 5 farklı ürün ekleyebilirsin." }
+    require(cart.isNotEmpty()) { "Sepetin boş." }
     return cart.map { (id, quantity) ->
         val product = products.firstOrNull { it.id == id } ?: error("Bir ürün artık mevcut değil.")
         require(product.isOnSale && quantity in 1..product.stock) { "${product.name} için stok yeterli değil." }
@@ -15,6 +15,16 @@ fun orderLines(cart: Map<String, Int>, products: List<Product>): List<OrderLine>
 }
 fun orderTotal(lines: List<OrderLine>) = lines.sumOf { Math.multiplyExact(it.priceKurus, it.quantity.toLong()) }
 
+fun approvedStocks(lines: List<OrderLine>, products: List<Product>, totalKurus: Long): Map<String, Int> {
+    require(lines.isNotEmpty() && lines.map { it.productId }.distinct().size == lines.size) { "Sipariş satırları geçersiz." }
+    require(orderTotal(lines) == totalKurus) { "Sipariş toplamı geçersiz." }
+    return lines.associate { line ->
+        val product = products.firstOrNull { it.id == line.productId } ?: error("Ürün mevcut değil.")
+        require(product.isOnSale && line.quantity > 0 && line.quantity <= product.stock) { "Stok yeterli değil." }
+        require(product.name == line.name && product.priceKurus == line.priceKurus) { "Ürün veya fiyat değişti." }
+        product.id to (product.stock - line.quantity)
+    }
+}
 class Orders {
     private val db = FirebaseFirestore.getInstance()
     private var listener: ListenerRegistration? = null
@@ -73,14 +83,17 @@ class Orders {
         val token = generation
         db.runTransaction { tx ->
             val ref = db.collection("orders").document(order.id)
-            require(tx.get(ref).getString("status") == "pending") { "Sipariş zaten işlendi." }
+            val saved = tx.get(ref)
+            require(saved.getString("status") == "pending") { "Sipariş zaten işlendi." }
+            if (approve) {
+                val expected = order.lines.map { mapOf("productId" to it.productId, "name" to it.name, "quantity" to it.quantity.toLong(), "priceKurus" to it.priceKurus) }
+                require(saved.get("items") == expected && saved.getLong("totalKurus") == order.totalKurus) { "Sipariş içeriği geçersiz veya değişmiş." }
+            }
             val live = if (approve) order.lines.map { line ->
-                val productRef = db.collection("products").document(line.productId)
-                val product = productFromMap(line.productId, tx.get(productRef).data.orEmpty()) ?: error("Ürün satışta değil.")
-                require(product.stock >= line.quantity && product.priceKurus == line.priceKurus) { "Stok veya fiyat değişti." }
-                productRef to (product.stock - line.quantity)
+                productFromMap(line.productId, tx.get(db.collection("products").document(line.productId)).data.orEmpty()) ?: error("Ürün satışta değil.")
             } else emptyList()
-            live.forEach { (productRef, stock) -> tx.update(productRef, "stock", stock) }
+            val stocks = if (approve) approvedStocks(order.lines, live, order.totalKurus) else emptyMap()
+            stocks.forEach { (id, stock) -> tx.update(db.collection("products").document(id), "stock", stock) }
             tx.update(ref, mapOf("status" to if (approve) "approved" else "rejected", "updatedAt" to FieldValue.serverTimestamp()))
         }.addOnCompleteListener { result ->
             if (token != generation) return@addOnCompleteListener
