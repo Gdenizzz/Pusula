@@ -7,8 +7,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pusula.app.data.*
-import java.text.SimpleDateFormat
-import java.util.*
 
 @Composable fun OrderPanel(orders: Orders, uid: String, admin: Boolean) {
     var decision by remember { mutableStateOf<Pair<Order, Boolean>?>(null) }
@@ -28,7 +26,7 @@ import java.util.*
                         Text(when (order.status) { "approved" -> "✓ Onaylandı"; "rejected" -> "Reddedildi"; else -> "◷ Onay bekliyor" }, Modifier.padding(10.dp))
                     }
                     if (admin) Text(order.customerName)
-                    if (order.createdAt > 0) Text(SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.forLanguageTag("tr-TR")).format(Date(order.createdAt)))
+                    if (order.createdAt > 0) Text("${orderTime(order.createdAt)} · Türkiye saati", style = MaterialTheme.typography.bodySmall)
                     order.lines.forEach { Text("${it.name} × ${it.quantity} · ${money(it.priceKurus * it.quantity)}") }
                     HorizontalDivider()
                     Text("Toplam: ${money(order.totalKurus)}", style = MaterialTheme.typography.titleMedium)
