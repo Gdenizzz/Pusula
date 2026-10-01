@@ -61,3 +61,11 @@ Son doğrulama: APK derlemesi ve 12 birim testi başarılı. Telefon kurulumu ba
 Kayıt sonrasında Firebase Authentication Türkçe doğrulama e-postası gönderir. E-postası doğrulanmamış hesaplarda mağaza yerine doğrulama ekranı açılır. Tekrar gönderme, doğrulama durumunu sunucudan kontrol etme ve başka hesapla giriş işlemleri bulunur. Kontrol başarılıysa kimlik belirteci yenilenir. Mevcut hesaplar da doğrulama adımını tamamlamalıdır. Şifremi unuttum ekranı gerçek Firebase şifre sıfırlama e-postası gönderir. E-posta teslimi gelen kutusu üzerinden ayrıca doğrulanmalıdır. Firestore kurallarına email_verified şartı henüz eklenmedi; doğrulama kapısı bu aşamada uygulama arayüzündedir.
 
 Sipariş e-postası görsel taslağı: docs/siparis-epostasi-taslak.html. Örnek veriler içerir; otomatik gönderim ve Siparişlerim ekranı henüz bağlı değildir. Kullanıcı tercihi tamamen ücretsiz ilerlemektir; Blaze veya ücretli e-posta planı etkinleştirilmedi.
+
+## Siparişler ve arayüz güncellemesi
+
+Sepet > Siparişi tamamla ile en fazla 5 farklı ürün içeren sipariş oluşturulur. Sipariş başarıyla sunucuya kaydedilince sepet temizlenir ve Siparişlerim açılır. Profil > Siparişlerim kullanıcının kendi siparişlerini gösterir. Admin > Sipariş yönetimi tüm siparişleri onaylama veya reddetme olanağı verir. Onay bir Firestore transaction içinde güncel fiyat ve stok kontrolünden sonra stok düşürür. Bekleyen siparişler stok rezervasyonu yapmaz. Fiyat değişmişse eski fiyatla onay yapılmaz; sipariş reddedilip güncel fiyatla yeniden oluşturulabilir. Ödeme ve kargo işlemleri henüz bulunmaz.
+
+Sipariş kuralları Firebase panelinde yayımlandı. Oluşturma doğrulanmış hesapla sınırlıdır; ürün adı, fiyatı, stok, tekrar eden ürün ve toplam sunucuda kontrol edilir. Sipariş durumu sadece admin tarafından pending durumundan approved/rejected durumuna taşınabilir. Sipariş silme kapalıdır.
+
+Arayüzde sepete ekleme bildirimi, animasyonlu adet değişimi, kart boyutu geçişleri, ürün detayı renk geçişi ve sipariş durum etiketleri bulunur. 17 birim testi ve APK derlemesi başarılıdır. Emülatör kurulumu ve açılışı kontrol edildi; gerçek hesapla sipariş oluşturma/onaylama ve kullanıcılar arası erişim henüz uçtan uca test edilmedi.

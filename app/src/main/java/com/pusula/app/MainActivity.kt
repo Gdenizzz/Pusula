@@ -1,6 +1,9 @@
 package com.pusula.app
 
 import android.os.Bundle
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.AnimatedContent
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -44,6 +47,11 @@ fun PusulaApp() {
         authController.start()
         onDispose { authController.stop() }
     }
+    var showOrders by rememberSaveable { mutableStateOf(false) }
+    var adminOrders by rememberSaveable { mutableStateOf(false) }
+    var checkout by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var showAdmin by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var selectedProduct by rememberSaveable { mutableStateOf<String?>(null) }
@@ -53,6 +61,11 @@ fun PusulaApp() {
     val context = LocalContext.current
     val preferences = remember(context, authController.account?.uid) { LocalPreferences(context, authController.account?.uid) }
     val catalog = remember { ProductCatalog() }
+    val orders = remember { Orders() }
+    DisposableEffect(authController.account?.uid, authController.account?.emailVerified, catalog.isAdmin) {
+        if (authController.account?.emailVerified == true) authController.account?.uid?.let { orders.start(it, catalog.isAdmin) }
+        onDispose { orders.stop() }
+    }
     DisposableEffect(authController.account?.uid, authController.account?.emailVerified) {
         if (authController.account?.emailVerified == true) authController.account?.uid?.let { catalog.start(it) }
         onDispose { catalog.stop() }
@@ -73,13 +86,16 @@ fun PusulaApp() {
         val count = quantity.coerceIn(0, product.stock)
         if (count == 0) cart.remove(product.id) else cart[product.id] = count
         preferences.saveCart(cart.toMap())
+        if (count > 0 && quantity > 0) scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar("${product.name} · Sepette $count adet") }
     }
     fun toggleFavorite(name: String) {
         favorites = if (name in favorites) favorites - name else favorites + name
         preferences.saveFavorites(favorites)
     }
-    BackHandler(enabled = selectedProduct != null || selectedCamp != null || showAdmin) {
+    BackHandler(enabled = selectedProduct != null || selectedCamp != null || showAdmin || showOrders) {
         showAdmin = false
+        showOrders = false
+        adminOrders = false
         selectedProduct = null
         selectedCamp = null
     }
@@ -88,7 +104,10 @@ fun PusulaApp() {
         secondaryContainer = Color(0xFFE1EBDC)
     )
     LaunchedEffect(authController.account?.uid) {
+        checkout = false
         showAdmin = false
+        showOrders = false
+        adminOrders = false
         tab = 0
         selectedProduct = null
         selectedCamp = null
@@ -109,14 +128,19 @@ fun PusulaApp() {
             }
             return@MaterialTheme
         }
+        if (checkout) AlertDialog(onDismissRequest = { if (!orders.busy) checkout = false },
+            title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz. Bir sipariş en fazla 5 farklı ürün içerebilir."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
+            confirmButton = { Button(enabled = !orders.busy, onClick = { orders.create(cart.toMap(), catalog.products, authController.account?.name.orEmpty()) { cart.clear(); preferences.saveCart(emptyMap()); checkout = false; showOrders = true; adminOrders = false } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
+            dismissButton = { TextButton(enabled = !orders.busy, onClick = { checkout = false }) { Text("Sepete dön") } })
         Scaffold(
+            snackbarHost = { SnackbarHost(snackbar) },
             topBar = { TopAppBar(title = { Text("✥  Pusula", fontWeight = FontWeight.Bold) }, actions = {
-                TextButton(onClick = { showAdmin = false; tab = 2; selectedProduct = null; selectedCamp = null }) { Text("Sepet (${cart.values.sum()})") }
+                TextButton(onClick = { showAdmin = false; showOrders = false; tab = 2; selectedProduct = null; selectedCamp = null }) { Text("Sepet (${cart.values.sum()})") }
             }) },
             bottomBar = {
                 NavigationBar {
                     listOf("Mağaza" to "⛺", "Keşfet" to "⌖", "Sepet" to "▤", "Profil" to "◉").forEachIndexed { index, item ->
-                        NavigationBarItem(selected = tab == index, onClick = { showAdmin = false; tab = index; selectedProduct = null; selectedCamp = null },
+                        NavigationBarItem(selected = tab == index, onClick = { showAdmin = false; showOrders = false; tab = index; selectedProduct = null; selectedCamp = null },
                             icon = { Text(item.second, fontSize = 22.sp) }, label = { Text(item.first) })
                     }
                 }
@@ -130,6 +154,10 @@ fun PusulaApp() {
                     TextButton(onClick = { authController.account?.uid?.let { catalog.start(it) } }) { Text("Yeniden dene") }
                 } }
                 when {
+                    showOrders -> {
+                        item { TextButton(onClick = { showOrders = false }) { Text("← Geri dön") } }
+                        item { OrderPanel(orders, authController.account!!.uid, adminOrders && catalog.isAdmin) }
+                    }
                     showAdmin && catalog.isAdmin -> {
                         item { TextButton(onClick = { showAdmin = false }) { Text("← Profile dön") } }
                         item { AdminProducts(catalog) }
@@ -169,7 +197,7 @@ fun PusulaApp() {
                         val filtered = catalog.products.filter { (category == "Tümü" || it.category == category) && it.name.contains(query, ignoreCase = true) }
                         if (filtered.isEmpty() && !catalog.loading && catalog.error == null) item { Text(if (catalog.products.isEmpty()) "Mağazada henüz satışa açık ürün yok." else "Aramana uygun ürün bulunamadı.") }
                         items(filtered, key = { it.id }) { product ->
-                            Card(Modifier.fillMaxWidth().clickable { selectedProduct = product.id }) {
+                            Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedProduct = product.id }) {
                                 Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(product.symbol, fontSize = 36.sp, modifier = Modifier.width(60.dp))
                                     Column(Modifier.weight(1f)) { Text(product.category, style = MaterialTheme.typography.labelSmall); Text(product.name, fontWeight = FontWeight.SemiBold); Text(money(product.priceKurus), color = MaterialTheme.colorScheme.primary) }
@@ -194,7 +222,7 @@ fun PusulaApp() {
                         }
                         if (camps.isEmpty()) item { InfoCard("Kamp alanı bulunamadı", "Arama ve filtreleri değiştirebilir veya bir kamp alanını favorilerine ekleyebilirsin.") }
                         items(camps, key = { it.name }) { camp ->
-                            Card(Modifier.fillMaxWidth().clickable { selectedCamp = camp.name }) { Column(Modifier.padding(20.dp)) {
+                            Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedCamp = camp.name }) { Column(Modifier.padding(20.dp)) {
                                 Text(camp.city, color = MaterialTheme.colorScheme.primary); Text(camp.name, style = MaterialTheme.typography.titleLarge); Text(camp.description); Text("Detayları gör →", modifier = Modifier.padding(top = 12.dp)); TextButton(onClick = { toggleFavorite(camp.name) }) { Text(if (camp.name in favorites) "♥ Favoride" else "♡ Favoriye ekle") }
                             } }
                         }
@@ -208,7 +236,7 @@ fun PusulaApp() {
                                 Text(money(product.priceKurus * (cart[product.id] ?: 0)))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     TextButton(onClick = { changeQuantity(product, (cart[product.id] ?: 0) - 1) }) { Text("−") }
-                                    Text("${cart[product.id] ?: 0}")
+                                    AnimatedContent(targetState = cart[product.id] ?: 0, label = "Sepet adedi") { count -> Text("$count") }
                                     TextButton(onClick = { changeQuantity(product, (cart[product.id] ?: 0) + 1) }, enabled = (cart[product.id] ?: 0) < product.stock) { Text("+") }
                                     Spacer(Modifier.weight(1f)); TextButton(onClick = { changeQuantity(product, 0) }) { Text("Kaldır") }
                                 }
@@ -216,15 +244,22 @@ fun PusulaApp() {
                         }
                         if (cart.isNotEmpty()) {
                             item { Text("Toplam: ${money(cartTotal(cart, catalog.products))}", style = MaterialTheme.typography.titleLarge) }
-                            item { InfoCard("Sipariş bağlantısı hazırlanıyor", "Bu sürümde sipariş oluşturulmaz. Hesap ve veritabanı bağlantısından sonra sipariş verme açılacak.") }
+                            item {
+                                orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                                Button(onClick = { checkout = true }, enabled = !orders.busy && catalog.confirmed && cart.size <= 5, modifier = Modifier.fillMaxWidth()) { Text("Siparişi tamamla") }
+                                if (cart.size > 5) Text("Bir sipariş en fazla 5 farklı ürün içerebilir.")
+                                Text("Stok ve fiyat onay sırasında tekrar kontrol edilir.", style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                     else -> {
                         item { Heading("Sana özel Pusula", "Görünümünü kendine göre düzenle.") }
                         item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text("Koyu tema", modifier = Modifier.weight(1f)); Switch(checked = dark, onCheckedChange = { dark = it; preferences.saveDarkTheme(it) }) } }
                         item { Text("${favorites.size} favori kamp alanı · ${cart.values.sum()} ürün sepette", style = MaterialTheme.typography.bodyLarge) }
+                        item { Button(onClick = { showOrders = true; adminOrders = false }, modifier = Modifier.fillMaxWidth()) { Text("Siparişlerim →") } }
                         item { AuthPanel(authController) }
                         if (catalog.isAdmin) item {
+                            OutlinedButton(onClick = { showOrders = true; adminOrders = true }, modifier = Modifier.fillMaxWidth()) { Text("Admin · Sipariş yönetimi") }
                             Button(onClick = { showAdmin = true }, modifier = Modifier.fillMaxWidth()) { Text("Admin · Ürün yönetimi") }
                             InfoCard("Admin başlangıç verileri", "10 örnek ürünü Firestore veritabanına ekleyebilirsin. Var olan kayıtlar değiştirilmez.")
                             Button(onClick = { catalog.seedProducts() }, enabled = !catalog.seeding) { Text(if (catalog.seeding) "Ürünler ekleniyor…" else "Örnek ürünleri ekle") }
@@ -241,7 +276,7 @@ fun PusulaApp() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold); Text(subtitle, style = MaterialTheme.typography.bodyLarge) }
 }
 @Composable private fun SymbolPanel(symbol: String) {
-    Box(Modifier.fillMaxWidth().height(170.dp).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { Text(symbol, fontSize = 70.sp) }
+    Box(Modifier.fillMaxWidth().height(170.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.primaryContainer)), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { Text(symbol, fontSize = 70.sp) }
 }
 @Composable private fun InfoCard(title: String, body: String) {
     Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(title, fontWeight = FontWeight.Bold); Text(body) } }
