@@ -92,7 +92,7 @@ class ProductCatalog {
         writing = true; writeMessage = null
         return true
     }
-    fun saveProduct(existing: Product?, name: String, category: String, description: String, price: String, stock: String, onSale: Boolean, onSuccess: () -> Unit) {
+    fun saveProduct(existing: Product?, name: String, category: String, description: String, price: String, stock: String, onSale: Boolean, imageUrl: String, onSuccess: () -> Unit) {
         if (!beginWrite()) return
         val priceKurus = parsePriceKurus(price)
         val quantity = parseStock(stock)
@@ -101,15 +101,16 @@ class ProductCatalog {
             category !in listOf("Barınma", "Mutfak", "Ekipman") -> "Bir ürün kategorisi seç."
             description.trim().isEmpty() || description.trim().length > 2000 -> "Açıklama 1–2000 karakter olmalı."
             priceKurus == null -> "Geçerli bir fiyat gir. Örnek: 349,90"
+            imageUrl.isNotBlank() && photoUrl(imageUrl) == null -> "Doğrudan fotoğrafa ait geçerli bir HTTPS bağlantısı gir."
             quantity == null -> "Stok, 0 ile 1.000.000 arasında tam sayı olmalı."
             else -> null
         }
         if (validation != null) { writing = false; writeMessage = validation; return }
         val fields = mapOf<String, Any>("name" to name.trim(), "category" to category,
             "description" to description.trim(), "priceKurus" to priceKurus!!,
-            "stock" to quantity!!, "isOnSale" to onSale, "symbol" to (existing?.symbol ?: "⛺"))
+            "stock" to quantity!!, "isOnSale" to onSale, "symbol" to (existing?.symbol ?: "⛺"), "imageUrls" to (photoUrl(imageUrl)?.let { listOf(it) } ?: emptyList<String>()))
         val reference = if (existing == null) db.collection("products").document() else db.collection("products").document(existing.id)
-        val task = if (existing == null) reference.set(fields + ("imageUrls" to emptyList<String>())) else reference.update(fields)
+        val task = if (existing == null) reference.set(fields) else reference.update(fields)
         val token = generation
         task.addOnCompleteListener { result ->
             if (token != generation) return@addOnCompleteListener
@@ -137,13 +138,13 @@ class ProductCatalog {
             if (result.isSuccessful) onSuccess()
         }
     }
-    fun seedProducts() {
+    fun seedProducts(products: List<Product> = DemoCatalog.products, onSuccess: () -> Unit = {}) {
         if (!isAdmin || seeding || writing) return
         seeding = true; seedMessage = null
         val token = generation
         // Read all records before writes. Existing admin-edited products are never overwritten.
         db.runTransaction { transaction ->
-            val missing = DemoCatalog.products.filter { product ->
+            val missing = products.filter { product ->
                 !transaction.get(db.collection("products").document(product.id)).exists()
             }
             missing.forEach { product ->
@@ -160,6 +161,7 @@ class ProductCatalog {
             seeding = false
             seedMessage = if (result.isSuccessful) "${result.result} örnek ürün veritabanına eklendi. Mevcut ürünler korundu."
                 else "Ürünler eklenemedi. Admin yetkisini, erişim kurallarını ve bağlantını kontrol et."
+            if (result.isSuccessful) { android.util.Log.i("PusulaCatalog", "Katalog: ${result.result} yeni ürün kaydedildi"); onSuccess() }
         }
     }
 }

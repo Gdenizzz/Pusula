@@ -65,6 +65,7 @@ fun PusulaApp() {
     var category by rememberSaveable { mutableStateOf("Tümü") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val mapCamps = remember(context) { readMapCamps(context) }
     val preferences = remember(context, authController.account?.uid) { LocalPreferences(context, authController.account?.uid) }
     val catalog = remember { ProductCatalog() }
     val orders = remember { Orders() }
@@ -76,11 +77,17 @@ fun PusulaApp() {
         if (authController.account?.emailVerified == true) authController.account?.uid?.let { catalog.start(it) }
         onDispose { catalog.stop() }
     }
+    LaunchedEffect(catalog.isAdmin) {
+        val setup = context.getSharedPreferences("pusula_catalog_setup", android.content.Context.MODE_PRIVATE)
+        if (catalog.isAdmin && !setup.getBoolean("expanded_v1", false)) {
+            catalog.seedProducts(DemoCatalog.products.drop(10)) { setup.edit().putBoolean("expanded_v1", true).apply() }
+        }
+    }
     var dark by remember { mutableStateOf(preferences.loadDarkTheme()) }
     val cart = remember(preferences) { mutableStateMapOf<String, Int>().apply { putAll(preferences.loadCart()) } }
     var favorites by remember(preferences) { mutableStateOf(preferences.loadFavorites()) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
-    var campCity by rememberSaveable { mutableStateOf("Tümü") }
+    var campCategory by rememberSaveable { mutableStateOf("Tümü") }
     var campQuery by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(catalog.products, catalog.confirmed, preferences) {
         if (catalog.confirmed && catalog.error == null) {
@@ -99,8 +106,9 @@ fun PusulaApp() {
         preferences.saveCart(cart.toMap())
         if (count > 0 && quantity > 0) scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar("${product.name} · Sepette $count adet") }
     }
-    fun toggleFavorite(name: String) {
-        favorites = if (name in favorites) favorites - name else favorites + name
+    fun isFavorite(camp: Campsite) = camp.id in favorites || camp.name in favorites
+    fun toggleFavorite(camp: Campsite) {
+        favorites = if (isFavorite(camp)) favorites - camp.id - camp.name else favorites + camp.id
         preferences.saveFavorites(favorites)
     }
     BackHandler(enabled = selectedProduct != null || selectedCamp != null || showAdmin || showOrders) {
@@ -115,6 +123,8 @@ fun PusulaApp() {
         secondaryContainer = Color(0xFFE1EBDC)
     )
     LaunchedEffect(authController.account?.uid) {
+        favoritesOnly = false
+        campQuery = ""
         checkout = false
         adminExpanded = false; seedConfirmation = false
         showAdmin = false
@@ -148,7 +158,7 @@ fun PusulaApp() {
             }
             return@MaterialTheme
         }
-        if (seedConfirmation) AlertDialog(onDismissRequest = { seedConfirmation = false }, title = { Text("Örnek ürünleri ekle") }, text = { Text("10 örnek ürünün eksik olanları veritabanına eklenecek. Mevcut ürünler değiştirilmeyecek.") }, confirmButton = { TextButton(onClick = { seedConfirmation = false; catalog.seedProducts() }) { Text("Örnek ürünleri ekle") } }, dismissButton = { OutlinedButton(onClick = { seedConfirmation = false }) { Text("Vazgeç") } })
+        if (seedConfirmation) AlertDialog(onDismissRequest = { seedConfirmation = false }, title = { Text("Örnek ürünleri ekle") }, text = { Text("20 örnek ürünün eksik olanları veritabanına eklenecek. Mevcut ürünler değiştirilmeyecek.") }, confirmButton = { TextButton(onClick = { seedConfirmation = false; catalog.seedProducts() }) { Text("Örnek ürünleri ekle") } }, dismissButton = { OutlinedButton(onClick = { seedConfirmation = false }) { Text("Vazgeç") } })
         if (checkout) AlertDialog(onDismissRequest = { if (!orders.busy) checkout = false },
             title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
             confirmButton = { Button(enabled = !orders.busy, onClick = { orders.create(cart.toMap(), catalog.products, authController.account?.name.orEmpty()) { cart.clear(); preferences.saveCart(emptyMap()); checkout = false; showOrders = true; adminOrders = false } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
@@ -198,7 +208,7 @@ fun PusulaApp() {
                         if (product == null) {
                             item { InfoCard("Ürün artık gösterilemiyor", "Ürün satıştan kaldırılmış olabilir. Mağazaya dönerek güncel ürünleri inceleyebilirsin.") }
                         } else {
-                        item { SymbolPanel(product.symbol) }
+                        item { ProductPhoto(product.imageUrls.firstOrNull(), product.symbol, product.name, Modifier.fillMaxWidth().height(230.dp), detailed = true) }
                         item { Heading(product.name, product.description) }
                         item { Text("${money(product.priceKurus)} · Stok: ${product.stock}", style = MaterialTheme.typography.titleLarge) }
                         item { Button(onClick = { changeQuantity(product, (cart[product.id] ?: 0) + 1) }, enabled = (cart[product.id] ?: 0) < product.stock, modifier = Modifier.fillMaxWidth()) {
@@ -207,15 +217,20 @@ fun PusulaApp() {
                         }
                     }
                     selectedCamp != null -> {
-                        val camp = DemoCatalog.campsites.first { it.name == selectedCamp }
-                        item { SymbolPanel("⌖") }
+                        val camp = mapCamps.firstOrNull { it.id == selectedCamp } ?: DemoCatalog.campsites.firstOrNull { it.name == selectedCamp }
+                        if (camp == null) { item { InfoCard("Yer bulunamadı", "Keşfet ekranından yeni bir yer seçebilirsin.") } } else {
+                        item { CampGallery(camp.name) }
                         item { Heading(camp.name, "${camp.city} · ${camp.description}") }
                         item { Text(camp.facilities) }
-                        item { OutlinedButton(onClick = { toggleFavorite(camp.name) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (camp.name in favorites) "♥ Favorilerden çıkar" else "♡ Favorilere ekle")
+                        item { val routeLinks = androidx.compose.ui.platform.LocalUriHandler.current
+                            Button(onClick = { routeLinks.openUri(campDirectionsUrl(camp)) }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Google Haritalar'da yol tarifi") }
+                        }
+                        item { OutlinedButton(onClick = { toggleFavorite(camp) }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (isFavorite(camp)) "♥ Favorilerden çıkar" else "♡ Favorilere ekle")
                         } }
-                        item { InfoCard("Örnek kamp alanı", "Bu kayıt doğrulanmış bir kamp önerisi değildir. Gerçek alanlar ve kaynak bilgileri sonraki aşamada eklenecek.") }
+                        item { InfoCard("Pusula seçkisi", camp.recommendation) }
                         item { InfoCard("Hava durumu", "Hava durumu servisi henüz bağlı değil. Gerçek tahmin bilgisi burada gösterilecek.") }
+                        }
                     }
                     tab == 0 -> {
                         item { Heading("Doğaya hazır ol.", "Bir sonraki maceran için kamp ekipmanlarını keşfet.") }
@@ -235,23 +250,23 @@ fun PusulaApp() {
                         }
                     }
                     tab == 1 -> {
-                        item { Heading("Rotanı keşfet.", "Kamp alanları, olanaklar ve hava tahminleri tek yerde.") }
+                        item(key = "turkey-camp-map") { TurkeyCampMap { id -> selectedCamp = id } }
+                        item { Heading("Pusula önerileri", "Resmî kaynaklardan seçtiğimiz 12 yer. Tüm harita kayıtları yukarıda.") }
                         item { OutlinedTextField(value = campQuery, onValueChange = { campQuery = it }, label = { Text("Kamp alanı veya şehir ara") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                         item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            (listOf("Tümü") + DemoCatalog.campsites.map { it.city }.distinct()).forEach { city ->
-                                FilterChip(selected = campCity == city, onClick = { campCity = city }, label = { Text(city) })
-                            }
+                            listOf("Tümü", "Deniz", "Göl", "Orman", "Doğa", "Tesis").forEach { value -> FilterChip(selected = campCategory == value, onClick = { campCategory = value }, label = { Text(value) }) }
                         } }
                         item { FilterChip(selected = favoritesOnly, onClick = { favoritesOnly = !favoritesOnly }, label = { Text("♥ Yalnızca favorilerim (${favorites.size})") }) }
-                        val camps = DemoCatalog.campsites.filter { camp ->
-                            (campCity == "Tümü" || camp.city == campCity) &&
-                            (!favoritesOnly || camp.name in favorites) &&
+                        val campCandidates = if (favoritesOnly) (DemoCatalog.campsites + mapCamps).distinctBy { it.id } else DemoCatalog.campsites
+                        val camps = campCandidates.filter { camp ->
+                            (campCategory == "Tümü" || camp.category.contains(campCategory)) &&
+                            (!favoritesOnly || isFavorite(camp)) &&
                             (camp.name.contains(campQuery, ignoreCase = true) || camp.city.contains(campQuery, ignoreCase = true))
                         }
                         if (camps.isEmpty()) item { InfoCard("Kamp alanı bulunamadı", "Arama ve filtreleri değiştirebilir veya bir kamp alanını favorilerine ekleyebilirsin.") }
-                        items(camps, key = { it.name }) { camp ->
-                            Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedCamp = camp.name }) { Column(Modifier.padding(20.dp)) {
-                                Text(camp.city, color = MaterialTheme.colorScheme.primary); Text(camp.name, style = MaterialTheme.typography.titleLarge); Text(camp.description); Text("Detayları gör →", modifier = Modifier.padding(top = 12.dp)); TextButton(onClick = { toggleFavorite(camp.name) }) { Text(if (camp.name in favorites) "♥ Favoride" else "♡ Favoriye ekle") }
+                        items(camps, key = { it.id }) { camp ->
+                            Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedCamp = camp.id }) { Column(Modifier.padding(20.dp)) {
+                                Text("${camp.city} · ${camp.category}", color = MaterialTheme.colorScheme.primary); Text(camp.name, style = MaterialTheme.typography.titleLarge); Text(camp.description); Text(camp.recommendation, style = MaterialTheme.typography.bodySmall); Text("Harita ve detay →", modifier = Modifier.padding(top = 12.dp)); TextButton(onClick = { toggleFavorite(camp) }) { Text(if (isFavorite(camp)) "♥ Favoride" else "♡ Favoriye ekle") }
                             } }
                         }
                     }
@@ -288,7 +303,7 @@ fun PusulaApp() {
                                     Text("Kamp hazırlığım", style = MaterialTheme.typography.titleMedium)
                                     Text("${favorites.size} favori kamp alanı · ${cart.values.sum()} ürün sepette")
                                     Button(onClick = { showOrders = true; adminOrders = false }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siparişlerim →") }
-                                    OutlinedButton(onClick = { favoritesOnly = true; tab = 1 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favori kamp alanlarım →") }
+                                    OutlinedButton(onClick = { favoritesOnly = true; campQuery = ""; campCategory = "Tümü"; tab = 1 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favori kamp alanlarım →") }
                                 }
                             }
                         }
@@ -335,10 +350,7 @@ fun PusulaApp() {
 @Composable private fun StoreProductCard(product: Product, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = modifier.height(310.dp), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.fillMaxWidth().height(86.dp).background(
-                androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.primaryContainer)), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                Text(product.symbol, fontSize = 42.sp)
-            }
+            ProductPhoto(product.imageUrls.firstOrNull(), product.symbol, product.name, Modifier.fillMaxWidth().height(86.dp))
             Text(product.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(product.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(money(product.priceKurus), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)

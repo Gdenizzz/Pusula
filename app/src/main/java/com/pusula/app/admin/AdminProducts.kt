@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.pusula.app.data.*
+import com.pusula.app.ProductPhoto
 
 @Composable
 fun AdminProducts(catalog: ProductCatalog, editorOpen: Boolean, onEditorChange: (Boolean) -> Unit) {
@@ -72,6 +73,9 @@ private fun ProductEditor(product: Product?, catalog: ProductCatalog, onDone: ()
     var description by rememberSaveable { mutableStateOf(product?.description.orEmpty()) }
     var price by rememberSaveable { mutableStateOf(product?.let { java.math.BigDecimal(it.priceKurus).movePointLeft(2).toPlainString().replace('.', ',') }.orEmpty()) }
     var stock by rememberSaveable { mutableStateOf(product?.stock?.toString() ?: "0") }
+    var imageUrl by rememberSaveable { mutableStateOf(product?.imageUrls?.firstOrNull().orEmpty()) }
+    var preview by remember { mutableStateOf(product?.imageUrls?.firstOrNull().orEmpty()) }
+    var previewError by remember { mutableStateOf(false) }
     var onSale by rememberSaveable { mutableStateOf(product?.isOnSale ?: true) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -81,10 +85,14 @@ private fun ProductEditor(product: Product?, catalog: ProductCatalog, onDone: ()
                 listOf("Barınma", "Mutfak", "Ekipman").forEach { value -> FilterChip(selected = category == value, onClick = { category = value }, label = { Text(value) }, enabled = !catalog.writing) }
             }
             OutlinedTextField(value = description, onValueChange = { description = it }, label = { Text("Açıklama") }, enabled = !catalog.writing, minLines = 3, modifier = Modifier.fillMaxWidth())
+            Text("Ürün fotoğrafı", style = MaterialTheme.typography.titleSmall)
+            OutlinedTextField(value = imageUrl, onValueChange = { imageUrl = it; previewError = false }, label = { Text("Fotoğraf bağlantısı (isteğe bağlı)") }, supportingText = { Text("Doğrudan HTTPS fotoğraf bağlantısı. Boş bırakırsan fotoğraf kaldırılır.") }, isError = previewError, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), enabled = !catalog.writing, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedButton(onClick = { previewError = imageUrl.isNotBlank() && photoUrl(imageUrl) == null; if (!previewError) preview = imageUrl.trim() }, enabled = !catalog.writing, modifier = Modifier.fillMaxWidth()) { Text("Fotoğrafı önizle") }
+            if (preview.isNotBlank()) ProductPhoto(preview, product?.symbol ?: "⛺", name, Modifier.fillMaxWidth().height(200.dp), detailed = true)
             OutlinedTextField(value = price, onValueChange = { price = it }, label = { Text("Fiyat (TL)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), enabled = !catalog.writing, singleLine = true, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = stock, onValueChange = { stock = it }, label = { Text("Stok adedi") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), enabled = !catalog.writing, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row { Text("Satışa açık", modifier = Modifier.weight(1f)); Switch(checked = onSale, onCheckedChange = { onSale = it }, enabled = !catalog.writing) }
-            Button(onClick = { catalog.saveProduct(product, name, category, description, price, stock, onSale, onDone) }, enabled = !catalog.writing && !catalog.seeding, modifier = Modifier.fillMaxWidth()) { Text(if (catalog.writing) "Kaydediliyor…" else "Kaydet") }
+            Button(onClick = { catalog.saveProduct(product, name, category, description, price, stock, onSale, imageUrl, onDone) }, enabled = !catalog.writing && !catalog.seeding, modifier = Modifier.fillMaxWidth()) { Text(if (catalog.writing) "Kaydediliyor…" else "Kaydet") }
             TextButton(onClick = { catalog.clearWriteMessage(); onDone() }, enabled = !catalog.writing) { Text("Vazgeç") }
         }
     }
