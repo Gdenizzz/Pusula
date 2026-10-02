@@ -11,8 +11,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun AuthPanel(controller: AuthController) {
-    var mode by remember { mutableStateOf("login") }
+fun AuthPanel(controller: AuthController, mode: String = "login", onModeChange: (String) -> Unit = {}) {
     var email by remember { mutableStateOf("") }
     // Deliberately not rememberSaveable: passwords should not enter saved instance state.
     var password by remember { mutableStateOf("") }
@@ -29,7 +28,6 @@ fun AuthPanel(controller: AuthController) {
                 Text("E-posta adresine şifre değiştirme bağlantısı göndereceğiz. Bu işlem e-posta doğrulamasından ayrıdır.")
                 OutlinedTextField(value = email, onValueChange = { email = it }, label = { Text("E-posta") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), enabled = !controller.busy, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Button(onClick = { controller.resetPassword(email) }, enabled = !controller.busy, modifier = Modifier.fillMaxWidth()) { Text("Şifre sıfırlama bağlantısı gönder") }
-                TextButton(onClick = { mode = "login"; controller.clearMessage() }, enabled = !controller.busy) { Text(if (account == null) "Girişe dön" else "Hesabıma dön") }
             } else if (account != null && !account.emailVerified) {
                 Text("E-postanı doğrula", style = MaterialTheme.typography.titleLarge)
                 Text("Pusula'ya devam etmek için e-postandaki doğrulama bağlantısına tıkla.")
@@ -37,8 +35,8 @@ fun AuthPanel(controller: AuthController) {
                 Text("Gelen kutunda bulamazsan spam klasörünü kontrol et. Bağlantıyı tarayıcıda açtıktan sonra buraya dön.")
                 Button(onClick = { controller.checkVerification() }, enabled = !controller.busy, modifier = Modifier.fillMaxWidth()) { Text("E-postamı doğruladım · Kontrol et") }
                 OutlinedButton(onClick = { controller.sendVerification() }, enabled = !controller.busy, modifier = Modifier.fillMaxWidth()) { Text("Doğrulama e-postasını tekrar gönder") }
-                TextButton(onClick = { email = account.email; mode = "reset"; controller.clearMessage() }, enabled = !controller.busy) { Text("Şifremi unuttum") }
-                TextButton(onClick = { controller.signOut(); mode = "login"; email = "" }, enabled = !controller.busy) { Text("Başka hesapla giriş yap") }
+                TextButton(onClick = { email = account.email; onModeChange("reset"); controller.clearMessage() }, enabled = !controller.busy) { Text("Şifremi unuttum") }
+                TextButton(onClick = { controller.signOut(); onModeChange("login"); email = "" }, enabled = !controller.busy) { Text("Başka hesapla giriş yap") }
             } else if (account != null) {
                 AccountSettings(controller, account)
             } else {
@@ -60,8 +58,8 @@ fun AuthPanel(controller: AuthController) {
                     Text(when (mode) { "register" -> "Kayıt ol"; "reset" -> "Sıfırlama e-postası gönder"; else -> "Giriş yap" })
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { mode = if (mode == "login") "register" else "login"; password = ""; confirmation = ""; controller.clearMessage() }, enabled = !controller.busy) { Text(if (mode == "login") "Hesap oluştur" else "Girişe dön") }
-                    if (mode == "login") TextButton(onClick = { mode = "reset"; password = ""; controller.clearMessage() }, enabled = !controller.busy) { Text("Şifremi unuttum") }
+                    if (mode == "login") TextButton(onClick = { onModeChange("register"); password = ""; confirmation = ""; controller.clearMessage() }, enabled = !controller.busy) { Text("Hesap oluştur") }
+                    if (mode == "login") TextButton(onClick = { onModeChange("reset"); password = ""; controller.clearMessage() }, enabled = !controller.busy) { Text("Şifremi unuttum") }
                 }
             }
             if (controller.busy) LinearProgressIndicator(Modifier.fillMaxWidth())

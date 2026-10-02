@@ -1,5 +1,6 @@
 package com.pusula.app.admin
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
@@ -14,11 +15,13 @@ import androidx.compose.ui.unit.dp
 import com.pusula.app.data.*
 
 @Composable
-fun AdminProducts(catalog: ProductCatalog) {
-    var editorOpen by remember { mutableStateOf(false) }
+fun AdminProducts(catalog: ProductCatalog, editorOpen: Boolean, onEditorChange: (Boolean) -> Unit) {
     var editing by remember { mutableStateOf<Product?>(null) }
     var deleting by remember { mutableStateOf<Product?>(null) }
     var search by rememberSaveable { mutableStateOf("") }
+    BackHandler(enabled = editorOpen && !catalog.writing) {
+        catalog.clearWriteMessage(); onEditorChange(false); editing = null
+    }
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Ürün yönetimi", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Satıştaki ve satıştan kaldırılan tüm ürünleri yönet.")
@@ -27,10 +30,10 @@ fun AdminProducts(catalog: ProductCatalog) {
         catalog.writeMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (editorOpen) {
             key(editing?.id) {
-                ProductEditor(editing, catalog, onDone = { editorOpen = false; editing = null })
+                ProductEditor(editing, catalog, onDone = { onEditorChange(false); editing = null })
             }
         } else {
-            Button(onClick = { catalog.clearWriteMessage(); editing = null; editorOpen = true }, enabled = !catalog.writing && !catalog.seeding) { Text("+ Yeni ürün ekle") }
+            Button(onClick = { catalog.clearWriteMessage(); editing = null; onEditorChange(true) }, enabled = !catalog.writing && !catalog.seeding) { Text("+ Yeni ürün ekle") }
             OutlinedTextField(value = search, onValueChange = { search = it }, label = { Text("Ürün ara") }, singleLine = true, modifier = Modifier.fillMaxWidth())
             val products = catalog.allProducts.filter { it.name.contains(search, ignoreCase = true) }
             if (products.isEmpty() && !catalog.adminLoading && catalog.adminError == null) Text("Gösterilecek ürün bulunamadı.")
@@ -42,7 +45,7 @@ fun AdminProducts(catalog: ProductCatalog) {
                         Text(if (product.isOnSale) "Satışta" else "Satışa kapalı", color = MaterialTheme.colorScheme.primary)
                         if (product.stock == 0) Text("Stok tükendi", color = MaterialTheme.colorScheme.error)
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            TextButton(onClick = { catalog.clearWriteMessage(); editing = product; editorOpen = true }, enabled = !catalog.writing && !catalog.seeding) { Text("Düzenle") }
+                            TextButton(onClick = { catalog.clearWriteMessage(); editing = product; onEditorChange(true) }, enabled = !catalog.writing && !catalog.seeding) { Text("Düzenle") }
                             TextButton(onClick = { catalog.setOnSale(product) }, enabled = !catalog.writing && !catalog.seeding) { Text(if (product.isOnSale) "Satıştan kaldır" else "Satışa aç") }
                             TextButton(onClick = { catalog.clearWriteMessage(); deleting = product }, enabled = !catalog.writing && !catalog.seeding) { Text("Sil", color = MaterialTheme.colorScheme.error) }
                         }
