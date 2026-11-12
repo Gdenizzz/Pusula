@@ -127,7 +127,9 @@ private fun AdminDashboardPreview() {
 private fun FavoritesPreview() {
     PreviewFrame(selectedTab = 2) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            favoriteCampItems(DemoCatalog.campsites, DemoCatalog.campsites.take(3).map { it.id }.toSet(), false, {}, {}, {})
+            favoriteCampItems(listOf(previewCamp), setOf(previewCamp.id), false, {}, {}, {})
         }
     }
 }
+
+private val previewCamp = com.pusula.app.data.Campsite("Örnek Kamp Alanı", "Örnek il", "Önizleme verisi", "WC · Duş", "https://www.openstreetmap.org", "Örnek kamp", "Doğa", "Yalnızca tasarım önizlemesi", "preview/camp")

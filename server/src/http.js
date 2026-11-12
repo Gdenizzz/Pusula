@@ -19,7 +19,7 @@ function mapped(error) {
   if (error.code === 'auth/invalid-page-token') return new ApiError(400, 'Sayfa süresi doldu. Listeyi yenile.');
   return new ApiError(503, 'İşlem tamamlanamadı. Sunucu bağlantısını kontrol edip listeyi yenile.');
 }
-export function createHttpServer(service) {
+export function createHttpServer(service, camps) {
   const server = createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
@@ -30,6 +30,7 @@ export function createHttpServer(service) {
       const token = /^Bearer (\S+)$/u.exec(req.headers.authorization || '')?.[1];
       let result;
       if (req.method === 'GET' && url.pathname === '/health') result = { ok: true, service: "pusula-account-service" };
+      else if (req.method === 'GET' && url.pathname === '/v1/camps' && camps) result = camps.get(url.searchParams.get('refresh') === '1');
       else if (req.method === 'GET' && url.pathname === '/v1/admin/users') result = await service.listUsers(token, url.searchParams.get('pageToken'));
       else if (req.method === 'GET' && url.pathname === '/v1/admin/audit') result = await service.auditLog(token);
       else if (req.method === 'POST' && url.pathname === '/v1/me/sync') result = await service.syncSelf(token);

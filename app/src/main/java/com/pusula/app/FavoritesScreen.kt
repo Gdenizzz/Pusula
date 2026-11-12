@@ -20,8 +20,8 @@ internal fun LazyListScope.favoriteCampItems(
     if (selected.isEmpty() && !loading) item {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Henüz favori kamp alanın yok.", style = MaterialTheme.typography.titleMedium)
-                Text("Keşfet ekranında veya kamp alanı detayında kalp düğmesine dokunarak buraya ekleyebilirsin.")
+                Text(if (favorites.isEmpty()) "Henüz favori kamp alanın yok." else "Kaydettiğin alanlar güncel kaynakta bulunamadı.", style = MaterialTheme.typography.titleMedium)
+                Text(if (favorites.isEmpty()) "Keşfet ekranında veya kamp alanı detayında kalp düğmesine dokunarak buraya ekleyebilirsin." else "Favori kayıtların korunuyor. Keşfet bölümünden kamp verisini yenileyebilirsin.")
                 Button(onClick = onExplore, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Kamp alanlarını keşfet") }
             }
         }

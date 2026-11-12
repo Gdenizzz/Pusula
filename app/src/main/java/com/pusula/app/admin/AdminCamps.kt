@@ -26,7 +26,7 @@ internal fun LazyListScope.adminCampItems(camps: List<Campsite>, loading: Boolea
     item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Tümü", "Deniz", "Göl", "Orman", "Doğa", "Tesis").forEach { value -> FilterChip(selected = category == value, onClick = { onCategory(value) }, label = { Text(value) }) }
     } }
-    val all = (DemoCatalog.campsites + camps).distinctBy { it.id }
+    val all = camps
     val filtered = all.filter { (category == "Tümü" || it.category.contains(category)) && (it.name.contains(query, true) || it.city.contains(query, true)) }
     item { Text("${filtered.size} kayıt listeleniyor · Haritada ${camps.size} alan", style = MaterialTheme.typography.labelMedium) }
     if (filtered.isEmpty() && !loading) item { Text("Aramana uygun kamp alanı bulunamadı.") }

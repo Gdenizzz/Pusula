@@ -18,7 +18,8 @@ import com.pusula.app.data.Orders
 import com.pusula.app.data.ProductCatalog
 import com.pusula.app.data.Campsite
 import com.pusula.app.data.DemoCatalog
-import com.pusula.app.data.MapCampRepository
+import com.pusula.app.rememberCampFeed
+import com.pusula.app.CampFeedStatus
 import com.pusula.app.campDetailItems
 import androidx.compose.ui.platform.LocalContext
 
@@ -32,17 +33,10 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
     var campQuery by rememberSaveable { mutableStateOf("") }
     var campCategory by rememberSaveable { mutableStateOf("Tümü") }
     var campAttempt by remember { mutableIntStateOf(0) }
-    var campsLoading by remember { mutableStateOf(section == "camps") }
-    var campsError by remember { mutableStateOf<String?>(null) }
-    val camps by produceState<List<Campsite>>(emptyList(), section == "camps", campAttempt) {
-        if (section == "camps") {
-            campsLoading = true; campsError = null
-            try { value = MapCampRepository.load(context) }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (_: Exception) { campsError = "Kamp alanları okunamadı. Yeniden dene." }
-            finally { campsLoading = false }
-        }
-    }
+    val campFeed by rememberCampFeed(section == "camps", campAttempt)
+    val camps = campFeed.camps
+    val campsLoading = campFeed.loading
+    val campsError = campFeed.error
     var editing by remember { mutableStateOf(false) }
     var seedConfirmation by remember { mutableStateOf(false) }
     val users = remember { AdminAccounts() }
@@ -73,8 +67,9 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
             item { Text("PUSULA YÖNETİM", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium) }
             if (catalog.adminLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (section == "camps") {
-                val camp = (DemoCatalog.campsites + camps).firstOrNull { it.id == selectedCamp }
+                val camp = campFeed.allCamps.firstOrNull { it.id == selectedCamp }
                 if (selectedCamp == null) {
+                    item { CampFeedStatus(campFeed) { campAttempt++ } }
                     adminCampItems(camps, campsLoading, campsError, campQuery, campCategory,
                         onQuery = { campQuery = it }, onCategory = { campCategory = it }, onSelect = { selectedCamp = it }, onRetry = { campAttempt++ })
                 } else if (camp != null) {

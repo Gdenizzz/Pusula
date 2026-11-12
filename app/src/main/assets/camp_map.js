@@ -1,7 +1,7 @@
 async function initializeCampMap() {
 try {
  const readJson=async name=>{const response=await fetch(name);if(!response.ok)throw new Error('asset');return response.json();};
- const [camps,provinces]=await Promise.all([readJson('selected_camps.json'),readJson('turkey_provinces.geojson')]);
+ const [camps,provinces]=await Promise.all([readJson('/feed/camps.json'),readJson('turkey_provinces.geojson')]);
  const map=L.map('map',{preferCanvas:true,dragging:true,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,zoomSnap:0.5,zoomDelta:1,minZoom:3,maxZoom:18,inertia:true,fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false}).setView([39,35],5);
  window.getCampView=()=>({lat:map.getCenter().lat,lon:map.getCenter().lng,zoom:map.getZoom()});
  window.restoreCampView=(lat,lon,zoom)=>map.setView([lat,lon],zoom,{animate:false});

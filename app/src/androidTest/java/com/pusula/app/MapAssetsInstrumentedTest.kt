@@ -25,7 +25,8 @@ class MapAssetsInstrumentedTest {
     @Test fun streamedMapLoadsAllRecordsWithoutBlockingTheMainThread() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val loader = campAssetLoader(context)
+        val fixture = (1..405).map { com.pusula.app.data.Campsite("Test alan $it", "Test il", "", "WC", "", "", "Doğa", "", "node/$it", 40.0, 30.0) }
+        val loader = campAssetLoader(context, com.pusula.app.data.mapCampsJson(fixture))
         val ready = CountDownLatch(1)
         val campCount = AtomicInteger(); val provinceCount = AtomicInteger()
         val maxDelay = AtomicLong(); val handler = Handler(Looper.getMainLooper())
@@ -61,9 +62,9 @@ class MapAssetsInstrumentedTest {
             }
             assertTrue("Map did not signal ready", ready.await(40, TimeUnit.SECONDS))
             instrumentation.runOnMainSync { /* flush the final heartbeat */ }
-            assertEquals(236, campCount.get()); assertEquals(81, provinceCount.get())
+            assertEquals(405, campCount.get()); assertEquals(81, provinceCount.get())
             assertTrue("Main thread blocked for ${maxDelay.get()}ms", maxDelay.get() < 4500)
-            android.util.Log.i("PusulaMapTest", "ready=236/81 maxMainDelayMs=${maxDelay.get()}")
+            android.util.Log.i("PusulaMapTest", "ready=405/81 maxMainDelayMs=${maxDelay.get()}")
         } finally {
             handler.removeCallbacks(heartbeat)
             instrumentation.runOnMainSync { runCatching { web }.getOrNull()?.let { it.removeJavascriptInterface("PusulaCamp"); it.destroy() } }

@@ -35,3 +35,8 @@ Keep one instance: per-account locks are process-local. Pushes affecting `server
 Free quotas apply (including 750 instance hours per workspace per month). Without a payment method, quota exhaustion can suspend service instead of charging it. This is a homework deployment, with no promise of continuous availability. Secret files must be available after each restart; local .local files are neither deployed nor used as persistent storage.
 
 References: https://render.com/docs/web-services, https://render.com/docs/free, https://render.com/docs/configure-environment-variables#secret-files, https://render.com/docs/blueprint-spec
+
+
+## Kamp verisi aynı serviste
+
+`GET /v1/camps` kamp verisini aynı Render servisi üzerinden sunar. İlave hesap, API anahtarı, ortam değişkeni veya ikinci Render servisi gerekmez. OpenStreetMap/Overpass tek kamp kaynağıdır. Güncel sorgu başarısızsa aynı kaynaktan 12 Kasım 2026 tarihinde alınan başlangıç önbelleği veya süreçteki son başarılı veri korunur; `pusula.fetchedAt`, `pusula.stale` ve `pusula.refreshing` durumu yanıtta bulunur. `/health` ve yönetici yetkilendirmesi değişmez. Otomatik dağıtım açıksa bu değişikliklerin main dalına gönderilmesi yeterlidir. Android'e yeni APK yüklenmelidir.

@@ -60,3 +60,8 @@ Hizmet hesabı yerel dosya yoluyla yapılandırıldı. Önceki kurallar server/.
 
 
 Yönetici/müşteri arayüzleri ayrıdır. Admin hesabı alışveriş siparişi oluşturamaz; bu kısıt yalnızca arayüzde değil Firestore kurallarında da uygulanır. Normal kullanıcıların Favoriler sekmesi yönetim menüsünde gösterilmez.
+
+
+## Kamp verisi aynı serviste
+
+`GET /v1/camps` kamp verisini aynı Render servisi üzerinden sunar. İlave hesap, API anahtarı, ortam değişkeni veya ikinci Render servisi gerekmez. OpenStreetMap/Overpass tek kamp kaynağıdır. Güncel sorgu başarısızsa aynı kaynaktan 12 Kasım 2026 tarihinde alınan başlangıç önbelleği veya süreçteki son başarılı veri korunur; `pusula.fetchedAt`, `pusula.stale` ve `pusula.refreshing` durumu yanıtta bulunur. `/health` ve yönetici yetkilendirmesi değişmez. Otomatik dağıtım açıksa bu değişikliklerin main dalına gönderilmesi yeterlidir. Android'e yeni APK yüklenmelidir.

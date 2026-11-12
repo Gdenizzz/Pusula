@@ -87,17 +87,11 @@ fun PusulaApp() {
         if (authController.canUseApp) authController.account?.uid?.let { catalog.start(it) }
         onDispose { catalog.stop() }
     }
-    var campsLoading by remember { mutableStateOf(false) }
-    var campsError by remember { mutableStateOf<String?>(null) }
-    val mapCamps by produceState<List<Campsite>>(emptyList(), authController.canUseApp, catalog.roleConfirmed, catalog.isAdmin) {
-        if (authController.canUseApp && catalog.roleConfirmed && !catalog.isAdmin) {
-            campsLoading = true; campsError = null
-            try { value = MapCampRepository.load(context) }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (_: Exception) { campsError = "Kamp kayıtları okunamadı. Uygulamayı yeniden açıp dene." }
-            finally { campsLoading = false }
-        } else { value = emptyList() }
-    }
+    var campAttempt by remember { mutableIntStateOf(0) }
+    val campFeed by rememberCampFeed(authController.canUseApp && catalog.roleConfirmed && !catalog.isAdmin, campAttempt)
+    val mapCamps = campFeed.camps
+    val campsLoading = campFeed.loading
+    val campsError = campFeed.error
     var dark by remember { mutableStateOf(preferences.loadDarkTheme()) }
     val cart = remember(preferences) { mutableStateMapOf<String, Int>().apply { putAll(preferences.loadCart()) } }
     var favorites by remember(preferences) { mutableStateOf(preferences.loadFavorites()) }
@@ -224,7 +218,7 @@ fun PusulaApp() {
                         }
                     }
                     selectedCamp != null -> {
-                        val camp = mapCamps.firstOrNull { it.id == selectedCamp } ?: DemoCatalog.campsites.firstOrNull { it.name == selectedCamp }
+                        val camp = campFeed.allCamps.firstOrNull { it.id == selectedCamp }
                         if (camp == null) { item { InfoCard("Yer bulunamadı", "Keşfet ekranından yeni bir yer seçebilirsin.") } } else {
                         campDetailItems(camp, isFavorite(camp)) { toggleFavorite(camp) }
                         }
@@ -235,23 +229,24 @@ fun PusulaApp() {
                             onSelectProduct = { selectedProduct = it })
                     }
                     tab == 1 -> {
-                        item(key = "turkey-camp-map") {
-                            if (mapCamps.isNotEmpty()) TurkeyCampMap(mapCamps) { id -> selectedCamp = id }
-                            else if (campsError != null) InfoCard("Harita hazırlanamadı", campsError.orEmpty())
-                            else { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Kamp haritası hazırlanıyor…") }
+                        val camps = mapCamps.filter { camp ->
+                            (campCategory == "Tümü" || camp.category.contains(campCategory)) &&
+                            (!favoritesOnly || isFavorite(camp)) &&
+                            (camp.name.contains(campQuery, ignoreCase = true) || camp.city.contains(campQuery, ignoreCase = true))
                         }
-                        item { Heading("Pusula önerileri", "Resmî kaynaklardan seçtiğimiz 12 yer. Tüm harita kayıtları yukarıda.") }
+                        item { CampFeedStatus(campFeed) { campAttempt++ } }
+                        item(key = "turkey-camp-map") {
+                            if (camps.isNotEmpty()) TurkeyCampMap(camps) { id -> selectedCamp = id }
+                            else if (campsError != null) InfoCard("Harita hazırlanamadı", campsError.orEmpty())
+                            else if (campsLoading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Kamp haritası hazırlanıyor…") }
+                            else InfoCard("Kamp alanı bulunamadı", "Kaynakta gösterilebilecek kamp kaydı yok.")
+                        }
+                        item { Heading("Kamp alanları", "Haritada ve listede aynı kaynaktan alınan alanlar gösterilir.") }
                         item { OutlinedTextField(value = campQuery, onValueChange = { campQuery = it }, label = { Text("Kamp alanı veya şehir ara") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
                         item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Tümü", "Deniz", "Göl", "Orman", "Doğa", "Tesis").forEach { value -> FilterChip(selected = campCategory == value, onClick = { campCategory = value }, label = { Text(value) }) }
                         } }
                         item { FilterChip(selected = favoritesOnly, onClick = { favoritesOnly = !favoritesOnly }, label = { Text("♥ Yalnızca favorilerim (${favorites.size})") }) }
-                        val campCandidates = if (favoritesOnly) (DemoCatalog.campsites + mapCamps).distinctBy { it.id } else DemoCatalog.campsites
-                        val camps = campCandidates.filter { camp ->
-                            (campCategory == "Tümü" || camp.category.contains(campCategory)) &&
-                            (!favoritesOnly || isFavorite(camp)) &&
-                            (camp.name.contains(campQuery, ignoreCase = true) || camp.city.contains(campQuery, ignoreCase = true))
-                        }
                         if (camps.isEmpty()) item { InfoCard("Kamp alanı bulunamadı", "Arama ve filtreleri değiştirebilir veya bir kamp alanını favorilerine ekleyebilirsin.") }
                         items(camps, key = { it.id }) { camp ->
                             Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedCamp = camp.id }) { Column(Modifier.padding(20.dp)) {
@@ -260,7 +255,7 @@ fun PusulaApp() {
                         }
                     }
                     tab == 2 -> {
-                        favoriteCampItems(DemoCatalog.campsites + mapCamps, favorites, campsLoading,
+                        favoriteCampItems(campFeed.allCamps, favorites, campsLoading,
                             onSelect = { selectedCamp = it }, onToggle = { toggleFavorite(it) }, onExplore = { tab = 1 })
                         campsError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
                     }

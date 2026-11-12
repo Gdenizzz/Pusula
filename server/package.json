@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test test/service.test.js test/config.test.js",
+    "test": "node --test test/service.test.js test/config.test.js test/camps.test.js",
     "publish:rules": "node scripts/publish-rules.js",
     "test:rules": "firebase --config ../firebase.json emulators:exec --only firestore --project demo-pusula \"node --test test/firestore.rules.test.js\""
   },
