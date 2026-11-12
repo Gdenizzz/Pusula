@@ -2,8 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    function verified() { return signedIn() && request.auth.token.email_verified == true; }
+    // Missing profiles support existing accounts. Only the trusted server can write status.
+    function active() {
+      return verified() && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active');
+    }
     function admin() {
-      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      return active() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
     }
     function validProduct() {
@@ -16,17 +22,25 @@ service cloud.firestore {
         && p.stock is int && p.stock >= 0 && p.stock <= 1000000
         && p.isOnSale is bool;
     }
+    match /users/{uid} {
+      // An inactive account may read its own status, but cannot access protected data.
+      allow get: if verified() && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      allow write: if false;
+    }
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
+      allow get: if verified() && request.auth.uid == uid;
       allow list, write: if false;
     }
+    match /adminAudit/{entryId} {
+      allow read: if admin();
+      allow write: if false;
+    }
     match /products/{productId} {
-      allow read: if signedIn() && (admin() || resource.data.isOnSale == true);
+      allow read: if active() && (admin() || resource.data.isOnSale == true);
       allow create, update: if admin() && validProduct();
       allow delete: if admin();
     }
-    // Pending orders are requests, not approved stock movements.
-    // The trusted admin transaction validates every line and total before approving.
     function validOrder() {
       let o = request.resource.data;
       return o.keys().hasOnly(['ownerUid', 'customerName', 'status', 'items', 'totalKurus', 'createdAt'])
@@ -36,9 +50,9 @@ service cloud.firestore {
         && o.totalKurus is int && o.totalKurus >= 0;
     }
     match /orders/{orderId} {
-      allow get: if signedIn() && (!exists(/databases/$(database)/documents/orders/$(orderId)) || admin() || resource.data.ownerUid == request.auth.uid);
-      allow list: if signedIn() && (admin() || resource.data.ownerUid == request.auth.uid);
-      allow create: if signedIn() && request.auth.token.email_verified == true && validOrder();
+      allow get: if active() && (!exists(/databases/$(database)/documents/orders/$(orderId)) || admin() || resource.data.ownerUid == request.auth.uid);
+      allow list: if active() && (admin() || resource.data.ownerUid == request.auth.uid);
+      allow create: if active() && !admin() && validOrder();
       allow update: if admin() && resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
         && request.resource.data.status in ['approved', 'rejected']

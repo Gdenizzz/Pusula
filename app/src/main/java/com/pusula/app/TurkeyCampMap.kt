@@ -15,11 +15,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import org.json.JSONObject
+import com.pusula.app.data.Campsite
 
 private data class CampViewport(val lat: Double, val lon: Double, val zoom: Double)
 
-@Composable fun TurkeyCampMap(onSelectCamp: (String) -> Unit) {
+@Composable fun TurkeyCampMap(camps: List<Campsite>, onSelectCamp: (String) -> Unit) {
  val selection by rememberUpdatedState(onSelectCamp)
+ val campsById = remember(camps) { camps.associateBy { it.id } }
  var fullscreen by remember { mutableStateOf(false) }
  var failed by remember { mutableStateOf(false) }
  var attempt by remember { mutableIntStateOf(0) }
@@ -44,6 +46,7 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
    Button(onClick = { failed=false; attempt++ }) { Text("Yeniden dene") }
   } else key(fullscreen,attempt) {
    AndroidView(modifier=modifier,factory={ctx ->
+    val assetLoader = campAssetLoader(ctx)
     object : WebView(ctx) {
      override fun dispatchTouchEvent(event: MotionEvent): Boolean {
       when (event.actionMasked) {
@@ -60,6 +63,7 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
      settings.allowContentAccess=false
      settings.userAgentString += " Pusula/0.1 (+https://github.com/Gdenizzz/Pusula)"
      webViewClient=object : WebViewClient() {
+      override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest): android.webkit.WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
       override fun shouldOverrideUrlLoading(view:WebView?,request:WebResourceRequest?):Boolean=true
       override fun onPageFinished(view:WebView?,url:String?) {
        viewport?.let { v -> view?.evaluateJavascript("window.restoreCampView && window.restoreCampView(${v.lat},${v.lon},${v.zoom});",null) }
@@ -71,13 +75,18 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
        return true
       }
      }
-     fun asset(name:String)=ctx.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() }
-     val validIds=org.json.JSONArray(asset("selected_camps.json")).let { rows -> (0 until rows.length()).map { rows.getJSONObject(it).getString("id") }.toSet() }
      val mapView=this
      addJavascriptInterface(object {
+      @android.webkit.JavascriptInterface fun ready(campCount: Int, provinceCount: Int) {
+       mapView.post {
+        viewport?.let { v -> mapView.evaluateJavascript("window.restoreCampView && window.restoreCampView(${v.lat},${v.lon},${v.zoom});",null) }
+        mapView.evaluateJavascript("window.refreshCampMap && window.refreshCampMap();",null)
+        android.util.Log.i("PusulaMap", "Map ready: $campCount camps, $provinceCount provinces")
+       }
+      }
       @android.webkit.JavascriptInterface fun directions(id:String) {
-       if (id in validIds) mapView.post {
-        val camp=com.pusula.app.data.readMapCamps(ctx).firstOrNull { it.id==id }
+       if (id in campsById) mapView.post {
+        val camp=campsById[id]
         if (camp!=null) {
          val intent=android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(com.pusula.app.data.campDirectionsUrl(camp)))
          try { ctx.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) { android.widget.Toast.makeText(ctx,"Yol tarifi için bir harita veya tarayıcı uygulaması gerekiyor.",android.widget.Toast.LENGTH_LONG).show() }
@@ -85,11 +94,10 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
        }
       }
       @android.webkit.JavascriptInterface fun selectCamp(id:String) {
-       if (id in validIds) mapView.post { fullscreen=false; selection(id) }
+       if (id in campsById) mapView.post { fullscreen=false; selection(id) }
       }
      },"PusulaCamp")
-     val html=asset("camp_map.html").replace("__CAMPS__",asset("selected_camps.json").replace("<","\\u003c")).replace("__PROVINCES__",asset("turkey_provinces.geojson").replace("<","\\u003c"))
-     loadDataWithBaseURL("https://pusula.local/",html,"text/html","UTF-8",null)
+     loadUrl(CAMP_MAP_URL)
     }
    },onRelease={view ->
     if (web===view) web=null

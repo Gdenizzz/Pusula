@@ -1,5 +1,7 @@
 # Pusula proje planı
 
+Bu belge ilk kapsam taslağıdır. Güncel gerçek veri yapısı ve hesap yönetimi akışı `veri-modeli.md` dosyasındadır. Admin servisinin canlı kurulum durumu için `../server/README.md` kullanılmalıdır.
+
 ## Kapsam
 
 İlk sürümde Türkiye'deki seçilmiş kamp alanları ve kamp malzemeleri sunulacak. Siparişler admin onayına gönderilecek. Gerçek kart ödemesi ödevin mevcut kapsamında bulunmuyor.
@@ -26,7 +28,7 @@ Kamp alanlarının açıklamaları ve olanakları doğrulanmış kaynaklardan ha
 | Admin kullanıcıları | Kullanıcıları listeleme, güncelleme, dondurma ve silme |
 | Admin siparişleri | Tüm siparişleri listeleme ve onaylama |
 
-Ana gezinme: Mağaza, Kamp Alanları, Siparişlerim ve Profil. Sepete mağazadan ulaşılacak. Admin ekranları yalnızca yetkili hesaplara açılacak; yetki kontrolü sunucu tarafında da uygulanacak.
+Normal kullanıcı gezinmesi: Mağaza, Keşfet, Favoriler, Sepet ve Profil. Siparişlerim profil içindedir. Yönetici doğrudan ayrı yönetim menüsüne girer ve alışveriş yapmaz. Admin ekranları yalnızca yetkili hesaplara açılacak; yetki kontrolü sunucu tarafında da uygulanacak.
 
 ## Veri modeli taslağı
 
@@ -67,10 +69,11 @@ Sipariş kalemlerinde ürün kimliği, sipariş anındaki ürün adı, birim fiy
 - GitHub paylaşımı ve erişilebilir indirme bağlantısı.
 - Canlı sunum ve kod açıklama hazırlığı.
 
-## Henüz kararlaştırılmayanlar
+## Kalan işler
 
-- Android Studio ve Android SDK kurulumu.
-- Harita ve hava durumu servisleri ve anahtar gereksinimleri.
-- Kamp alanı verilerinin kaynakları.
-- Firebase projesi, fotoğraf depolaması ve backend maliyet koşulları.
-- Teslim tarihi ve tek kişi/iki kişilik çalışma bilgisi.
+- Admin servisi ve canlı Firestore kuralları 12 Kasım 2026 tarihinde yapılandırıldı. Uygulama içindeki canlı admin/kullanıcı akışları ayrıca denenmeli.
+- Hava durumu API entegrasyonu ve iki farklı ekranda iki farklı web API şartı tamamlanmalı.
+- Veritabanındaki gerçek kayıt sayıları kontrol edilmeli; uygun dışa aktarma/yedek hazırlanmalı.
+- Word şablonunda 4–6 sayfalık rapor hazırlanmalı; `veri-modeli.md` içindeki ERD ve akış rapora aktarılmalı.
+- Teslim paketi, erişilebilir indirme bağlantısı ve son GitHub paylaşımı hazırlanmalı.
+- İmzalama/yayın hazırlığı ve canlı sunum senaryoları tamamlanmalı.

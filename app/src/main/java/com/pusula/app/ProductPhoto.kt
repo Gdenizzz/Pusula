@@ -56,8 +56,10 @@ private fun downloadPhoto(url: String): Bitmap {
     } finally { connection.disconnect() }
 }
 
-@Composable fun ProductPhoto(url: String?, symbol: String, name: String, modifier: Modifier = Modifier, detailed: Boolean = false) {
-    val valid = url?.let(::photoUrl)
+@Composable fun ProductPhoto(url: String?, symbol: String, name: String, modifier: Modifier = Modifier, detailed: Boolean = false, productId: String? = null) {
+    val illustration = productIllustration(productId)
+    val inspecting = androidx.compose.ui.platform.LocalInspectionMode.current
+    val valid = if (inspecting) null else url?.let(::photoUrl)
     var bitmap by remember(valid) { mutableStateOf<Bitmap?>(null) }
     var loading by remember(valid) { mutableStateOf(false) }
     var failed by remember(valid) { mutableStateOf(false) }
@@ -70,12 +72,21 @@ private fun downloadPhoto(url: String): Bitmap {
         catch (_: Exception) { failed = true }
         finally { loading = false }
     }
-    Box(modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
+    val tint = MaterialTheme.colorScheme.secondaryContainer
+    val accent = MaterialTheme.colorScheme.primary
+    Box(modifier.clip(RoundedCornerShape(18.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint, MaterialTheme.colorScheme.primaryContainer))), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            drawCircle(accent.copy(alpha = .05f), size.height * .75f, androidx.compose.ui.geometry.Offset(size.width * .9f, size.height * .15f))
+            drawCircle(accent.copy(alpha = .07f), size.height * .55f, androidx.compose.ui.geometry.Offset(size.width * .08f, size.height * .95f))
+        }
         bitmap?.let { Image(it.asImageBitmap(), contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
         if (bitmap == null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (loading) CircularProgressIndicator(Modifier.size(28.dp))
             else {
-                Text(symbol, fontSize = if (detailed) 64.sp else 38.sp)
+                if (illustration != null) {
+                    Image(painter = androidx.compose.ui.res.painterResource(illustration), contentDescription = name,
+                        modifier = Modifier.fillMaxWidth().height(if (detailed && !failed) 185.dp else 100.dp), contentScale = ContentScale.Fit)
+                } else Text(symbol, fontSize = if (detailed) 64.sp else 38.sp)
                 if (failed && detailed) {
                     Text("Fotoğraf yüklenemedi", style = MaterialTheme.typography.labelMedium)
                     TextButton(onClick = { retry++ }) { Text("Tekrar dene") }

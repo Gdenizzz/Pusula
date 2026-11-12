@@ -10,3 +10,14 @@ google-services.json
 *.keystore
 .env
 .env.*
+
+# Trusted server credentials and dependencies never belong in the app or Git.
+node_modules/
+server/.local/
+secrets/
+*service-account*.json
+*firebase-adminsdk*.json
+
+.firebase/
+*-debug.log
+firebase-debug.*.log

@@ -8,6 +8,14 @@ import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.MetadataChanges
+import com.pusula.app.data.AccountApi
+import com.pusula.app.data.awaitResult
+import kotlinx.coroutines.*
+import org.json.JSONObject
 
 data class Account(val uid: String, val email: String, val name: String, val emailVerified: Boolean = false)
 
@@ -25,10 +33,91 @@ class AuthController {
     private var verificationSentAt = 0L
     private val listener = FirebaseAuth.AuthStateListener { refresh() }
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var profileListener: ListenerRegistration? = null
+    private var profileUid: String? = null
+    var checkingAccess by mutableStateOf(false); private set
+    var accessError by mutableStateOf<String?>(null); private set
+    var suspended by mutableStateOf(false); private set
+    val canUseApp: Boolean get() = account?.emailVerified == true && !checkingAccess && accessError == null && !suspended
+
     fun start() { auth.setLanguageCode("tr"); refresh(); auth.addAuthStateListener(listener) }
-    fun stop() { auth.removeAuthStateListener(listener) }
+    fun stop() { auth.removeAuthStateListener(listener); profileListener?.remove(); profileListener = null; scope.cancel() }
     private fun refresh() {
-        account = auth.currentUser?.let { Account(it.uid, it.email.orEmpty(), it.displayName.orEmpty(), it.isEmailVerified) }
+        val user = auth.currentUser
+        account = user?.let { Account(it.uid, it.email.orEmpty(), it.displayName.orEmpty(), it.isEmailVerified) }
+        if (profileUid != user?.uid || (user?.isEmailVerified == true && profileListener == null)) {
+            profileListener?.remove(); profileListener = null; profileUid = user?.uid
+            checkingAccess = user?.isEmailVerified == true; accessError = null; suspended = false
+            if (user?.isEmailVerified == true) {
+                val uid = user.uid
+                profileListener = FirebaseFirestore.getInstance().collection("users").document(uid)
+                    .addSnapshotListener(MetadataChanges.INCLUDE) { document, error ->
+                        if (auth.currentUser?.uid != uid) return@addSnapshotListener
+                        if (error != null) {
+                            checkingAccess = false
+                            accessError = "Hesap durumu doğrulanamadı. Bağlantıyı ve güncel Firestore kurallarını kontrol et."
+                        } else if (document != null) {
+                            suspended = document.getString("status") in listOf("disabled", "deleted")
+                            if (!document.metadata.isFromCache) { checkingAccess = false; accessError = null }
+                            document.getString("name")?.takeIf { it.isNotBlank() }?.let { name -> account = account?.copy(name = name) }
+                        }
+                    }
+                syncProfile()
+            }
+        }
+    }
+    fun retryAccess() { profileListener?.remove(); profileListener = null; refresh() }
+    private fun syncProfile() {
+        val user = auth.currentUser ?: return
+        if (!user.isEmailVerified) return
+        scope.launch {
+            try { AccountApi.request("POST", "/v1/me/sync", JSONObject(), user) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* Login does not depend on the local admin service being online. */ }
+        }
+    }
+    fun reloadAccount(silent: Boolean = false) {
+        val user = auth.currentUser ?: return
+        if (!silent && !begin()) return
+        scope.launch {
+            try {
+                user.reload().awaitResult(); user.getIdToken(true).awaitResult()
+                if (auth.currentUser?.uid == user.uid) { refresh(); syncProfile(); if (!silent) { busy = false; message = "Hesap bilgilerin yenilendi." } }
+            } catch (e: CancellationException) { throw e }
+            catch (e: com.google.firebase.auth.FirebaseAuthInvalidUserException) { if (auth.currentUser?.uid == user.uid) { auth.signOut(); refresh(); if (!silent) fail(e) } }
+            catch (e: Exception) { if (!silent && auth.currentUser?.uid == user.uid) fail(e) }
+        }
+    }
+    fun changeEmail(newEmail: String, password: String, onSuccess: () -> Unit) {
+        if (!begin()) return
+        val user = auth.currentUser
+        if (user == null) { invalid("Önce giriş yapmalısın."); return }
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(newEmail.trim()).matches() || newEmail.trim().equals(user.email, true)) { invalid("Mevcut adresinden farklı, geçerli bir e-posta gir."); return }
+        if (password.isBlank()) { invalid("Mevcut şifreni gir."); return }
+        scope.launch {
+            try {
+                user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).awaitResult()
+                user.verifyBeforeUpdateEmail(newEmail.trim()).awaitResult()
+                busy = false; message = "Yeni e-posta adresine doğrulama bağlantısı gönderildi. Bağlantıyı açtıktan sonra hesap bilgilerini yenile."; onSuccess()
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { fail(e) }
+        }
+    }
+    fun deactivate(password: String) {
+        if (!begin()) return
+        val user = auth.currentUser
+        if (user == null) { invalid("Önce giriş yapmalısın."); return }
+        if (password.isBlank()) { invalid("Mevcut şifreni gir."); return }
+        scope.launch {
+            try {
+                user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).awaitResult()
+                user.getIdToken(true).awaitResult()
+                AccountApi.request("POST", "/v1/me/deactivate", JSONObject().put("confirm", true), user)
+                busy = false; auth.signOut(); refresh(); clearMessage()
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { fail(e) }
+        }
     }
     fun clearMessage() { message = null; isError = false }
     private fun fail(error: Exception?) {
@@ -46,7 +135,7 @@ class AuthController {
                 "ERROR_REQUIRES_RECENT_LOGIN" -> "Bu işlem için çıkış yapıp yeniden giriş yapmalısın."
                 else -> "İşlem tamamlanamadı. Bilgilerini kontrol edip yeniden dene."
             }
-            else -> "İşlem tamamlanamadı. Yeniden deneyebilirsin."
+            else -> error?.message ?: "İşlem tamamlanamadı. Yeniden deneyebilirsin."
         }
     }
     private fun begin(): Boolean {
@@ -134,7 +223,7 @@ class AuthController {
         val user = auth.currentUser
         if (user == null) { invalid("Önce giriş yapmalısın."); return }
         user.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(name.trim()).build()).addOnCompleteListener { result ->
-            if (result.isSuccessful) { refresh(); busy = false; message = "Profilin güncellendi." } else fail(result.exception)
+            if (result.isSuccessful) { refresh(); busy = false; message = "Profilin güncellendi."; syncProfile() } else fail(result.exception)
         }
     }
     fun signOut() {

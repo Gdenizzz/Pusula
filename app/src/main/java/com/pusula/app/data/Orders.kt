@@ -58,6 +58,7 @@ class Orders {
     fun stop() { generation++; listener?.remove(); listener = null; list = emptyList(); loading = false; busy = false; error = null; message = null; pendingId = null }
     fun create(cart: Map<String, Int>, products: List<Product>, customerName: String, onSuccess: () -> Unit) {
         if (busy || uid.isBlank()) return
+        if (admin) { error = "Yönetici hesapları alışveriş siparişi oluşturamaz."; return }
         val lines = try { orderLines(cart, products) } catch (e: Exception) { error = e.message; return }
         busy = true; error = null; message = null
         val token = generation

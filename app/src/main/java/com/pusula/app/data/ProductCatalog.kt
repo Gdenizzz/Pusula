@@ -33,6 +33,8 @@ class ProductCatalog {
         private set
     var confirmed by mutableStateOf(false)
         private set
+    var roleConfirmed by mutableStateOf(false); private set
+    var roleError by mutableStateOf<String?>(null); private set
     var isAdmin by mutableStateOf(false)
         private set
     var seeding by mutableStateOf(false)
@@ -44,9 +46,12 @@ class ProductCatalog {
         stop()
         loading = true; products = emptyList(); error = null; confirmed = false
         val token = generation
-        adminListener = db.collection("admins").document(uid).addSnapshotListener(MetadataChanges.INCLUDE) { document, _ ->
+        adminListener = db.collection("admins").document(uid).addSnapshotListener(MetadataChanges.INCLUDE) { document, roleFailure ->
             if (token != generation) return@addSnapshotListener
-            isAdmin = document?.getBoolean("enabled") == true && !document.metadata.isFromCache
+            if (roleFailure != null) { roleError = "Hesap yetkisi doğrulanamadı. Bağlantını kontrol edip yeniden dene."; roleConfirmed = false; return@addSnapshotListener }
+            if (document == null || document.metadata.isFromCache) return@addSnapshotListener
+            isAdmin = document.getBoolean("enabled") == true
+            roleConfirmed = true; roleError = null
             if (isAdmin && allProductListener == null) listenToAllProducts(token)
             if (!isAdmin) { allProductListener?.remove(); allProductListener = null; allProducts = emptyList() }
         }
@@ -73,7 +78,7 @@ class ProductCatalog {
         productListener?.remove(); adminListener?.remove(); allProductListener?.remove()
         productListener = null; adminListener = null; allProductListener = null
         allProducts = emptyList(); adminError = null; adminLoading = false; writing = false; writeMessage = null
-        isAdmin = false; seeding = false; seedMessage = null
+        isAdmin = false; roleConfirmed = false; roleError = null; seeding = false; seedMessage = null
     }
     private fun listenToAllProducts(token: Int) {
         adminLoading = true; adminError = null

@@ -46,7 +46,7 @@ object DemoCatalog {
     )
 }
 
-fun money(kurus: Long): String = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("tr-TR")).format(kurus / 100.0)
+fun money(kurus: Long): String = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("tr-TR")).format(java.math.BigDecimal.valueOf(kurus).movePointLeft(2))
 
 fun cartTotal(cart: Map<String, Int>, products: List<Product> = DemoCatalog.products): Long = cart.entries.sumOf { (id, quantity) ->
     require(quantity >= 0) { "Adet negatif olamaz" }

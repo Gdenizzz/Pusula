@@ -108,3 +108,38 @@ Harita işaretinin üzerine fareyle gelince ad, il ve kayıtta bulunan tesis bil
 
 
 Kamp işaretine ilk tıklama kısa bilgi kutusunu açar. Açık kutunun işaretine ikinci tıklama veya Detayları gör düğmesi uygulamadaki detay sayfasını açar. Kutuda Yol tarifi düğmesi bulunur; detay ekranında da Google Haritalar yol tarifi bağlantısı vardır. Harita kayıtları kendi koordinatlarına, koordinatsız öneriler yer adı/şehir sorgusuna yönlendirilir. Başlangıç konumu Pusula tarafından okunmaz veya bağlantıya eklenmez; Google Haritalar'da kullanıcı başlangıç noktasını seçebilir. Google Maps uygulaması yoksa HTTPS bağlantısı tarayıcıda açılır. Koordinat hedefi, Türkçe sorgu kodlama ve geçersiz koordinat geri dönüşü için 3 test eklendi; toplam 30 birim testi başarılı. Ayrı tarayıcı testinde ilk/ikinci tıklama, yol tarifi hedef kimliği ve detay düğmesi doğrulandı.
+
+
+Compose Preview: Android Studio’da app/src/main/java/com/pusula/app/PusulaPreviews.kt dosyasını açıp Split veya Design seçin. Mağaza (açık/koyu/küçük telefon), ürün detayı, giriş, kayıt ve şifre sıfırlama önizlemeleri gerçek ortak UI bileşenlerini örnek verilerle kullanır. Firebase, hesap işlemleri ve uzak fotoğraf indirme başlatılmaz. Harita ve gerçek hesap/sipariş işlemleri emülatörde Run ile denenir.
+
+
+Görsel tasarım: orman yeşili/krem palet, açık ve koyu tema, topoğrafik arka plan çizgileri, Canvas ile dağ/çadır/güneş çizimi ve yavaş bulut animasyonu eklendi. Dekoratif öğeler dokunmaları engellemez; Preview sabit gösterilir. Kartlar metin boyutuna göre uzar; alt menü ve marka simgeleri vektör olarak çizilir.
+
+
+Şifre sıfırlama ekranındaki dekoratif giriş kutusu kaldırıldı (uygulama ve Preview). Mevcut 20 ürüne özel orijinal yerel vektör çizimler drawable/product_*.xml dosyalarına eklendi. Bunlar marka/model fotoğrafı değil, temsili çizimlerdir. Yüklenen fotoğraf varsa önceliklidir; çizimler internetsiz, fotoğrafsız durumda ve Preview’da kullanılır. Yönetici ürün düzenleme ekranında da yerel görsel görünür. PusulaPreviews.kt içinde ürün görselleri önizlemesi eklendi.
+
+
+## Yönetim paneli ve hesap yönetimi
+
+Profilde yetkili hesap için Yönetim paneli düğmesi bulunur. Ürün ve sipariş yönetimi yanında kullanıcı listeleme/arama/filtre, ad-soyad ve e-posta düzenleme, dondurma/yeniden açma, kalıcı silme ve hesap işlem geçmişi eklenmiştir. Hesap ayarlarında yeni e-postayı doğrulayarak adres değiştirme ve kullanıcının kendini pasifleştirmesi vardır. Ayrıcalıklı işlemler bilgisayarda çalışan Node/Firebase Admin SDK servisi gerektirir; ücretli bulut planı açılmaz. Canlıya geçiş için hizmet hesabı yapılandırması ve güncel Firestore kurallarının yayımlanması gereklidir. Kurulum: [server/README.md](server/README.md). Veri modeli ve hesap yönetimi akışı: [docs/veri-modeli.md](docs/veri-modeli.md). Önceki tarihsel geliştirme notlarındaki eksik hesap yönetimi ifadeleri bu kod değişikliğiyle güncellenmiştir; canlı Firebase kurulumu ayrıca doğrulanmalıdır.
+
+
+Oturum açılışı: yeni uygulama başlatmasında önceki Firebase oturumu kapatılır ve kullanıcının yeniden giriş yapması istenir. Aynı süreçteki ekran döndürme/yapılandırma değişikliği oturumu kapatmaz. Admin için normal kullanıcıdan ayrı bir Authentication hesabı ve admins belgesi kullanılır. E-posta doğrulanmadan admin servislerine erişilemez.
+
+
+## Rol ayrımı, favoriler ve harita yanıt süresi (12 Kasım 2026)
+
+Yönetici hesabı, rolü sunucudan doğrulandıktan sonra doğrudan yönetim çalışma alanına gider. Mağaza/keşfet/favori/sepet menüleri yöneticiden ayrıldı; adminin müşteri siparişi oluşturması Firestore kuralında da engellendi. Normal kullanıcının alt menüsü Mağaza, Keşfet, Favoriler, Sepet ve Profil’dir. Favoriler hem harita kayıtlarını hem seçkiyi kapsar; UID bazlı yerel saklama korunur.
+
+ANR kaydında ana iş parçacığının WebView.loadDataWithBaseURL içinde büyük HTML metnini dönüştürürken takıldığı görüldü. HTML artık 612 baytlık bir giriş dosyasıdır. Leaflet, stil, JavaScript ve JSON dosyaları WebViewAssetLoader ile appassets.androidplatform.net adresinden ayrı okunur. Kamp listesi arka planda bir kez yüklenir ve önbelleğe alınır. Sürekli dekoratif animasyon kısa bir giriş animasyonuna dönüştürüldü.
+
+Doğrulama: Android derlemesi ve 30 birim testi; yerel Firestore emülatöründe 10 yetki testi; Android emülatöründe 2 cihaz testi başarılı. Cihaz testi 236 kamp/81 il yükledi; soğuk WebView başlatması dahil en uzun ana iş parçacığı gecikmesi 1882 ms olarak ölçüldü. Farklı iki UID’nin favorileri kayıt/yeniden okuma ve silme işlemlerinde ayrı kaldı. Testler ekran görüntüsü veya kullanıcı arayüzüne dokunma olmadan çalıştı; tüm cihazlarda ANR olmayacağı garantisi değildir.
+
+
+## Sipariş belgesi ve admin kamp görüntüleme
+
+PUS sipariş numarası korunur. Kullanıcı kendi siparişini, admin görüntülediği siparişleri Android’in dosya kaydetme seçicisiyle PDF olarak dışa aktarabilir. Belge alıcı, tarih, durum, ürün, adet, birim fiyat ve toplam tutarı gösterir. Bu bir sipariş özetidir; gerçek faturalandırma/ödeme entegrasyonu yoktur ve vergi bilgisi uydurulmaz. PDF üretimi IO iş parçacığındadır; hesap değiştiğinde veya sipariş tutarı kalemlerle uyuşmadığında dışa aktarma reddedilir. Tutarların gösteriminde BigDecimal kullanılarak kuruş hassasiyeti korunur.
+
+Yönetim paneli → Özet → Kamp alanları bölümünde aynı 236 kayıtlı harita, 12 öneri, arama/filtre ve ortak detay ekranı vardır. Bu bölüm görüntüleme içindir; kamp kaydı CRUD işlemleri eklenmemiştir. Müşteri favorisi veya alışveriş yöneticiye açılmaz.
+
+Doğrulama: derleme ve 31 birim testi başarılı. Android PDF motorunda iki cihaz testi geçti: 60 ürünlü 5 sayfalı belge ve tutarsız toplamı reddetme. Örnek PDF’nin tüm sayfaları render edilip incelendi; 60 satırın tamamı, Türkçe karakterler, kesin toplam ve sayfa kenarları kontrol edildi.

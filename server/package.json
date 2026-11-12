@@ -1,0 +1,23 @@
+{
+  "name": "pusula-admin-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/service.test.js test/config.test.js",
+    "publish:rules": "node scripts/publish-rules.js",
+    "test:rules": "firebase --config ../firebase.json emulators:exec --only firestore --project demo-pusula \"node --test test/firestore.rules.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.3.0",
+    "firebase-tools": "15.36.0"
+  }
+}
