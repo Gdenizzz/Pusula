@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pusula.app.auth.AuthPanelContent
 import com.pusula.app.data.DemoCatalog
+import com.pusula.app.admin.adminNotificationItems
 
 // These previews use the real UI with sample data, without Firebase, storage or WebView.
 @Preview(name = "Mağaza - Açık", group = "Mağaza", showBackground = true, widthDp = 412, heightDp = 915)
@@ -133,3 +134,17 @@ private fun FavoritesPreview() {
 }
 
 private val previewCamp = com.pusula.app.data.Campsite("Örnek Kamp Alanı", "Örnek il", "Önizleme verisi", "WC · Duş", "https://www.openstreetmap.org", "Örnek kamp", "Doğa", "Yalnızca tasarım önizlemesi", "preview/camp")
+
+
+@Preview(name = "Sipariş bildirimleri", group = "Admin", showBackground = true, widthDp = 412, heightDp = 915)
+@Composable private fun AdminNotificationPreview() {
+    val sample = listOf(
+        com.pusula.app.data.Order("preview-order-1", "preview-customer", "Örnek Müşteri", "pending", emptyList(), 349900, 1794480000000),
+        com.pusula.app.data.Order("preview-order-2", "preview-customer", "Örnek Müşteri", "approved", emptyList(), 64900, 1794470000000)
+    )
+    PreviewFrame(back = true, signedIn = false) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            adminNotificationItems(sample, setOf("preview-order-2"), false, null, {}, {})
+        }
+    }
+}

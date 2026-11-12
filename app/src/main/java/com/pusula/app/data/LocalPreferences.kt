@@ -22,6 +22,8 @@ class LocalPreferences(context: Context, private val uid: String? = null) {
 
     fun loadFavorites(): Set<String> = (preferences.getStringSet(favoritesKey, emptySet()) ?: emptySet()).toSet()
     fun saveFavorites(favorites: Set<String>) { preferences.edit().putStringSet(favoritesKey, favorites.toSet()).apply() }
+    fun loadReadOrderNotifications(): Set<String> = (preferences.getStringSet("admin_order_read_${uid ?: "guest"}", emptySet()) ?: emptySet()).toSet()
+    fun saveReadOrderNotifications(ids: Set<String>) { preferences.edit().putStringSet("admin_order_read_${uid ?: "guest"}", ids.toSet()).apply() }
     fun loadDarkTheme(): Boolean = preferences.getBoolean("dark_theme", false)
     fun saveDarkTheme(dark: Boolean) { preferences.edit().putBoolean("dark_theme", dark).apply() }
 }

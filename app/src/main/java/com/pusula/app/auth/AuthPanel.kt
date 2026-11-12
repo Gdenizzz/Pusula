@@ -42,8 +42,8 @@ internal fun AuthPanelContent(
     var showPassword by remember { mutableStateOf(false) }
     LaunchedEffect(account?.uid) { password = ""; confirmation = "" }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (mode == "reset") {
                 Text("Şifreni sıfırla", style = MaterialTheme.typography.titleLarge)
                 Text("E-posta adresine şifre değiştirme bağlantısı göndereceğiz. Bu işlem e-posta doğrulamasından ayrıdır.")

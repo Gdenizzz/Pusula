@@ -25,6 +25,10 @@ fun approvedStocks(lines: List<OrderLine>, products: List<Product>, totalKurus: 
         product.id to (product.stock - line.quantity)
     }
 }
+/** A focused notification must never reveal the whole list when its order is missing. */
+fun visibleOrders(orders: List<Order>, viewerUid: String, admin: Boolean, selectedId: String? = null): List<Order> =
+    orders.filter { (admin || it.ownerUid == viewerUid) && (selectedId == null || it.id == selectedId) }
+
 class Orders {
     private val db = FirebaseFirestore.getInstance()
     private var listener: ListenerRegistration? = null

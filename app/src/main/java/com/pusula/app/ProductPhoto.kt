@@ -72,12 +72,12 @@ private fun downloadPhoto(url: String): Bitmap {
         catch (_: Exception) { failed = true }
         finally { loading = false }
     }
-    val tint = MaterialTheme.colorScheme.secondaryContainer
+    val tint = MaterialTheme.colorScheme.surfaceContainerLow
     val accent = MaterialTheme.colorScheme.primary
-    Box(modifier.clip(RoundedCornerShape(18.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint, MaterialTheme.colorScheme.primaryContainer))), contentAlignment = Alignment.Center) {
+    Box(modifier.clip(RoundedCornerShape(14.dp)).background(tint), contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-            drawCircle(accent.copy(alpha = .05f), size.height * .75f, androidx.compose.ui.geometry.Offset(size.width * .9f, size.height * .15f))
-            drawCircle(accent.copy(alpha = .07f), size.height * .55f, androidx.compose.ui.geometry.Offset(size.width * .08f, size.height * .95f))
+            drawCircle(accent.copy(alpha = .025f), size.height * .75f, androidx.compose.ui.geometry.Offset(size.width * .9f, size.height * .15f))
+            drawCircle(accent.copy(alpha = .035f), size.height * .55f, androidx.compose.ui.geometry.Offset(size.width * .08f, size.height * .95f))
         }
         bitmap?.let { Image(it.asImageBitmap(), contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
         if (bitmap == null) Column(horizontalAlignment = Alignment.CenterHorizontally) {

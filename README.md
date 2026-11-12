@@ -157,3 +157,10 @@ Kamp ve hesap işlemleri aynı Render Node sürecinde çalışır. `/v1/camps` h
 `server/data/camps-cache.json`, 12 Kasım 2026 tarihinde aynı Overpass API'den başarıyla alınan 740 isimli kaydın başlangıç önbelleğidir; ayrı bir kamp kaynağı veya elle hazırlanmış liste değildir. Alınma zamanı ve OSM veri zamanı korunur. Render yeniden başladığında bu güvenli başlangıç verisi hazırdır; yenileme başarılıysa bellekteki yeni veri kullanılır. Sonradan alınan bellekteki veri yeniden başlatmada kaybolabilir; bu bir üretim ortamı veri arşivi değildir. Eski veride uygulama bunu açıkça belirtir. Harita zemini çevrimdışıyken gösterilmeyebilir; kamp listesi ve detayları son kayıttan kullanılabilir.
 
 Doğrulama: 24 sunucu testi; 37 Android birim testi. Cihaz testleri isim/il seçimi, önbellek, 405 işaretli harita ve kullanıcıya özel favorileri kapsar. Yayındaki `/v1/camps` için ayrı isteğe bağlı cihaz testi vardır; testin başarılı olması harici Overpass yenilemesinin o anda başarılı olduğu anlamına gelmez, ortak önbellek de geçerli yanıttır.
+
+
+## Yönetici sipariş bildirimleri
+
+Yönetim panelinin sağ üstündeki zil, mevcut Firestore sipariş dinleyicisinden türetilen bildirimleri açar. Okunmamış sipariş sayısı rozetle gösterilir. Bir bildirim seçildiğinde tam sipariş kimliğiyle yalnızca ilgili siparişin güncel detayı açılır; mevcut onay/ret ve PDF işlemleri burada kullanılabilir. Geri oku bildirim listesine döner. Bulunamayan sipariş başka siparişlere yönlendirilmez. Normal kullanıcının sipariş kapsamı korunur.
+
+Okundu kimlikleri cihazda yönetici UID'sine özel saklanır ve yeniden girişte korunur; ilk kullanımda geçmiş siparişler de okunmamış görünebilir. Bu özellik uygulama içidir; yeni sunucu, koleksiyon, e-posta/SMS hizmeti veya arka plan push kurulumu gerektirmez. Studio için gerçek bileşeni kullanan Bildirimler önizlemesi de eklenmiştir.

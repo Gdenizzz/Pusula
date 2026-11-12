@@ -3,6 +3,7 @@ package com.pusula.app.admin
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,6 +15,7 @@ import com.pusula.app.OrderPanel
 import com.pusula.app.PusulaBrand
 import com.pusula.app.auth.AuthController
 import com.pusula.app.auth.AuthPanel
+import com.pusula.app.data.LocalPreferences
 import com.pusula.app.data.Orders
 import com.pusula.app.data.ProductCatalog
 import com.pusula.app.data.Campsite
@@ -29,7 +31,19 @@ import androidx.compose.ui.platform.LocalContext
 internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, orders: Orders, dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var section by rememberSaveable(auth.account?.uid) { mutableStateOf("dashboard") }
     val context = LocalContext.current
+    val notificationPreferences = remember(context, auth.account?.uid) { LocalPreferences(context, auth.account?.uid) }
+    var readNotifications by remember(notificationPreferences) { mutableStateOf(notificationPreferences.loadReadOrderNotifications()) }
+    val unreadCount = orders.list.count { it.id !in readNotifications }
+    var selectedOrderId by rememberSaveable(auth.account?.uid) { mutableStateOf<String?>(null) }
+    fun openOrderNotification(orderId: String) {
+        selectedOrderId = orderId
+        readNotifications = readNotifications + orderId
+        notificationPreferences.saveReadOrderNotifications(readNotifications)
+        section = "orders"
+    }
     var selectedCamp by rememberSaveable(auth.account?.uid) { mutableStateOf<String?>(null) }
+    val panelScroll = rememberLazyListState()
+    LaunchedEffect(section, selectedOrderId, selectedCamp) { panelScroll.scrollToItem(0) }
     var campQuery by rememberSaveable { mutableStateOf("") }
     var campCategory by rememberSaveable { mutableStateOf("Tümü") }
     var campAttempt by remember { mutableIntStateOf(0) }
@@ -42,9 +56,10 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
     val users = remember { AdminAccounts() }
     DisposableEffect(users, auth.account?.uid) { users.start(); onDispose { users.stop() } }
     fun back() {
-        if (section == "camps" && selectedCamp != null) selectedCamp = null
+        if (section == "orders" && selectedOrderId != null) { selectedOrderId = null; section = "notifications" }
+        else if (section == "camps" && selectedCamp != null) selectedCamp = null
         else if (section == "products" && editing) { editing = false; catalog.clearWriteMessage() }
-        else { section = "dashboard"; selectedCamp = null; editing = false }
+        else { section = "dashboard"; selectedCamp = null; selectedOrderId = null; editing = false }
     }
     BackHandler(enabled = section != "dashboard", onBack = ::back)
     if (seedConfirmation) AlertDialog(
@@ -55,15 +70,22 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
     )
     Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = { CenterAlignedTopAppBar(
-            title = { TextButton(onClick = { section = "dashboard"; selectedCamp = null; editing = false }) { PusulaBrand() } },
+            title = { TextButton(onClick = { section = "dashboard"; selectedCamp = null; selectedOrderId = null; editing = false }) { PusulaBrand() } },
             navigationIcon = { if (section != "dashboard") NavigationArrow(::back) },
+            actions = {
+                BadgedBox(badge = { if (unreadCount > 0) Badge { Text(if (unreadCount > 99) "99+" else unreadCount.toString()) } }, modifier = Modifier.padding(end = 14.dp)) {
+                    IconButton(onClick = { section = "notifications"; selectedOrderId = null; selectedCamp = null; editing = false }, modifier = Modifier.size(48.dp)) {
+                        Icon(androidx.compose.ui.res.painterResource(com.pusula.app.R.drawable.ic_notifications), contentDescription = "Bildirimler, $unreadCount okunmamış sipariş", modifier = Modifier.size(26.dp))
+                    }
+                }
+            },
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         ) },
         bottomBar = {
-            AdminNavigationBar(section) { section = it; selectedCamp = null; editing = false }
+            AdminNavigationBar(section) { section = it; selectedCamp = null; selectedOrderId = null; editing = false }
         }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), state = panelScroll, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { Text("PUSULA YÖNETİM", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium) }
             if (catalog.adminLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (section == "camps") {
@@ -75,11 +97,14 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
                 } else if (camp != null) {
                     campDetailItems(camp)
                 } else item { Text(if (campsLoading) "Kamp alanı hazırlanıyor…" else "Kamp alanı bulunamadı.") }
+            } else if (section == "notifications") {
+                adminNotificationItems(orders.list, readNotifications, orders.loading, orders.error,
+                    onOpenOrder = ::openOrderNotification, onRetry = { orders.start(auth.account!!.uid, true) })
             } else item {
                 when (section) {
                     "products" -> AdminProducts(catalog, editing) { editing = it }
                     "users" -> AdminUsers(users, auth.account!!.uid)
-                    "orders" -> OrderPanel(orders, auth.account!!.uid, true)
+                    "orders" -> OrderPanel(orders, auth.account!!.uid, true, selectedOrderId)
                     "audit" -> AdminAudit(users)
                     "profile" -> Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text("Yönetici profilim", style = MaterialTheme.typography.headlineMedium)
@@ -92,7 +117,7 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
                         }
                     }
                     else -> AdminDashboard(catalog.allProducts.size, orders.list.count { it.status == "pending" },
-                        onSection = { section = it }, onProfile = { section = "profile" }, onSeed = { seedConfirmation = true })
+                        onSection = { section = it; selectedOrderId = null }, onProfile = { section = "profile" }, onSeed = { seedConfirmation = true })
                 }
             }
             catalog.seedMessage?.let { item { Text(it) } }
@@ -104,7 +129,7 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
 internal fun AdminNavigationBar(section: String, onSection: (String) -> Unit) {
     NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
         listOf("dashboard" to "Özet", "products" to "Ürünler", "users" to "Üyeler", "orders" to "Sipariş", "profile" to "Profil").forEach { (key, title) ->
-            val selected = section == key || (key == "dashboard" && section in listOf("audit", "camps"))
+            val selected = section == key || (key == "dashboard" && section in listOf("audit", "camps", "notifications"))
             val icon = when (key) {
                 "dashboard" -> com.pusula.app.R.drawable.ic_nav_dashboard
                 "products" -> com.pusula.app.R.drawable.ic_nav_products
@@ -112,7 +137,7 @@ internal fun AdminNavigationBar(section: String, onSection: (String) -> Unit) {
                 "orders" -> com.pusula.app.R.drawable.ic_nav_orders
                 else -> com.pusula.app.R.drawable.ic_nav_profile
             }
-            NavigationBarItem(selected = selected, onClick = { onSection(key) },
+            NavigationBarItem(selected = selected, onClick = { onSection(key) }, colors = com.pusula.app.pusulaNavigationColors(),
                 icon = { Icon(androidx.compose.ui.res.painterResource(icon), contentDescription = null, modifier = Modifier.size(28.dp)) },
                 label = { Text(title, style = MaterialTheme.typography.labelSmall, maxLines = 1,
                     fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium) })

@@ -16,7 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@Composable fun OrderPanel(orders: Orders, uid: String, admin: Boolean) {
+@Composable fun OrderPanel(orders: Orders, uid: String, admin: Boolean, selectedOrderId: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var documentOrderId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
     }
     var decision by remember { mutableStateOf<Pair<Order, Boolean>?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(if (admin) "Sipariş yönetimi" else "Siparişlerim", style = MaterialTheme.typography.headlineMedium)
+        Text(if (selectedOrderId != null) "Sipariş detayı" else if (admin) "Sipariş yönetimi" else "Siparişlerim", style = MaterialTheme.typography.headlineMedium)
         Text(if (admin) "Onay sırasında fiyat ve stok tekrar kontrol edilir." else "Kamp hazırlığının durumunu buradan takip et.")
         documentMessage?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         documentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -58,8 +58,8 @@ import kotlinx.coroutines.withContext
         if (orders.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = { orders.start(uid, admin) }) { Text("Yeniden dene") } }
         orders.message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        val visible = orders.list.filter { admin || it.ownerUid == uid }
-        if (visible.isEmpty() && !orders.loading && orders.error == null) Text("Henüz sipariş yok.")
+        val visible = visibleOrders(orders.list, uid, admin, selectedOrderId)
+        if (visible.isEmpty() && !orders.loading && orders.error == null) Text(if (selectedOrderId != null) "Bu sipariş artık mevcut değil veya görüntüleme yetkin yok. Geri dönerek bildirimlerini kontrol edebilirsin." else "Henüz sipariş yok.")
         visible.forEach { order ->
             Card(Modifier.fillMaxWidth().animateContentSize()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
