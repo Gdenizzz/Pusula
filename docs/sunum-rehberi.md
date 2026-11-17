@@ -61,3 +61,7 @@
 | JSON yedek | `server/scripts/export-data.js`, `backup-codec.js`, `restore-data.js` |
 
 Ezberlemek yerine her işlemin girdisini, kontrolünü, kaydedildiği yeri ve hata halinde ne yaptığını açıklayın.
+
+## Mobil mimari
+
+Mobil tarafta arayüz, ViewModel ve repository/veri erişimi ayrımı vardır. `CustomerViewModel` kullanıcı durumunu yönetir; `SessionViewModel` veri aboneliklerini Activity yaşam döngüsünden bağımsız sahiplenir. Arayüz eylemi ViewModel’e iletir, güncel durumdan çizilir. Mevcut AuthController ve bazı veri durum sahipleri korunmuştur; tüm projeyi eksiksiz Clean Architecture olarak adlandırmayın. Ayrıntılar `docs/mimari.md` içindedir.

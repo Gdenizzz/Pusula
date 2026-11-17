@@ -2,6 +2,10 @@
 
 Kamp malzemeleri alışverişi, kamp alanı keşfi ve kamp konumuna göre hava tahmini sunan **Android** ders projesi. Kotlin ve Jetpack Compose ile geliştirilmiştir. iOS sürümü içermez. Staj projesinden bağımsız bir depodur.
 
+## Mimari
+
+Compose arayüzü, ViewModel durum yönetimi ve repository/veri erişimi ayrılmıştır. Sepet/favoriler için `CustomerViewModel`, oturum abonelikleri için `SessionViewModel` kullanılır. Mevcut controller sınıflarının bir kısmı korunmuştur. Katmanlar, sorumluluklar ve sınırlar: [Mimari açıklaması](docs/mimari.md).
+
 ## Özellikler
 
 - Firebase Authentication ile kayıt, giriş, e-posta doğrulama, ayrı şifre sıfırlama, ad/e-posta güncelleme ve hesap pasifleştirme.
@@ -38,7 +42,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Sürüm **1.0.0**, `versionCode=2`. APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Sürüm **1.0.1**, `versionCode=2`. APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Release ile debug sertifikaları farklıdır; birbirlerinin üzerine doğrudan güncelleme olarak kurulmazlar. Mevcut kullanıcı verilerini silmek yerine ayrı test cihazı / emülatörü kullanın. Teslim hazırlığında kullanılan emülatör ayrı bir geçici kullanıcı veri dosyasıyla başlatılmıştır.
 

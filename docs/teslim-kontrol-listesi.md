@@ -1,4 +1,4 @@
-# Pusula teslim kontrolü — 17 Kasım 2026
+# Pusula teslim kontrolü — 18 Kasım 2026
 
 Kaynak: hocanın `mobil_uyg_gel_proje_isterleri.pdf` dosyası ve 17 Kasım 2026 tarihinde yapılan teknik kontroller. Proje Android içindir; iOS sürümü zorunlu bir teslim olarak değerlendirilmez.
 
@@ -9,15 +9,17 @@ Kaynak: hocanın `mobil_uyg_gel_proje_isterleri.pdf` dosyası ve 17 Kasım 2026 
 - [x] En az yedi ekran; ortak açık / koyu tema ve 22 tasarım örneğinin açık/koyu önizlemeleri.
 - [x] Keşfet ekranında tek kamp kaynağı OpenStreetMap / Overpass; kamp detayında ikinci API Open-Meteo.
 - [x] Pusula uygulama simgesi; uyarlanabilir ve tek renkli Android kaynakları.
-- [x] Minimum API 26, compile / target API 36; sürüm 1.0.0, versionCode 2.
+- [x] Minimum API 26, compile / target API 36; sürüm 1.0.1, versionCode 3.
 - [x] İmzalı release APK ve AAB oluşturuldu. APK ayrı kullanıcı veri dosyalı test emülatörüne kurulup açıldı; sertifika ve imza kontrolleri başarılı.
 - [x] Android lint hata vermedi. APK'nın ZIP hizalaması ve 64-bit yerel kütüphanelerinin 16 KB LOAD hizalaması doğrulandı.
-- [x] 47 Android birim, 28 Node.js, 10 Firestore kuralı, 1 dışa aktarım geri yükleme ve 15 Android cihaz testi başarılı. Son iki grupta canlı veritabanı değiştirilmedi; kamp / hava testlerinde yalnızca canlı okuma yapıldı.
+- [x] 55 Android birim, 28 Node.js, 10 Firestore kuralı, 1 dışa aktarım geri yükleme ve 16 Android cihaz testi başarılı. Son iki grupta canlı veritabanı değiştirilmedi; kamp / hava testlerinde yalnızca canlı okuma yapıldı.
 - [x] 28 Firestore belgesi dışa aktarıldı: 21 ürün, 2 sipariş, 2 profil, 2 rol belgesi ve 1 denetim kaydı. Authentication'da 4 hesabın sınırlı metadatası ayrıca saklandı.
 - [x] Tam özel yedek `server/.local/backups/2026-11-17/` altında; Git dışında. Paylaşım yedeğinde hesap UID'leri ve kişisel alanlar anonimleştirildi. Kullanıcı parolaları / parola özetleri ve özel anahtarlar dışa aktarılmadı.
 - [x] Paylaşım JSON'u yerel `demo-pusula-restore` projesine geri yüklendi; tüm belge alanları / türleri özgün dışa aktarımla karşılaştırıldı.
 - [x] Rapor mevcut kullanıcı düzeni korunarak hava durumu, simge, yedek ve test sonuçlarıyla güncellendi; 5 sayfa. ERD ve pseudocode korundu. Dosya adı `231307024.pdf`.
 - [x] Kaynak kodu ve çalıştırma belgeleri güncellendi; sunum / kod açıklama rehberi hazırlandı.
+
+- [x] ViewModel / repository ayrımı, kullanıcıya göre durum yönetimi ve oturum aboneliklerinin yaşam döngüsü düzenlendi. Sekiz yeni birim testi ve bir Activity yeniden yaratma testi geçti; ayrıntılar `docs/mimari.md`. Android kontrolleri 18 Kasım, değişmeyen sunucu / kural / yedek kontrolleri 17 Kasım 2026 tarihinde doğrulandı.
 
 ## Son kullanıcı / erişim adımları
 

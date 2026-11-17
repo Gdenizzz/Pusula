@@ -1,20 +1,15 @@
 package com.pusula.app
 
 import android.os.Bundle
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.AnimatedContent
+import com.pusula.app.ui.store.storeItems
+import com.pusula.app.ui.store.productDetailItems
 import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,11 +19,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.pusula.app.data.*
-import com.pusula.app.auth.AuthController
 import com.pusula.app.auth.AuthPanel
 import com.pusula.app.admin.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.pusula.app.presentation.CustomerViewModel
+import com.pusula.app.presentation.SessionViewModel
 import com.pusula.app.auth.AccountAccessPanel
 
 class MainActivity : ComponentActivity() {
@@ -44,18 +41,29 @@ class MainActivity : ComponentActivity() {
         }
         processSessionStarted = true
         enableEdgeToEdge()
-        setContent { PusulaApp() }
+        val session = ViewModelProvider(this)[SessionViewModel::class.java]
+        val customer = ViewModelProvider(this, object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                require(modelClass.isAssignableFrom(CustomerViewModel::class.java))
+                @Suppress("UNCHECKED_CAST")
+                return CustomerViewModel(LocalUserPreferencesRepository(applicationContext)) as T
+            }
+        })[CustomerViewModel::class.java]
+        setContent { PusulaApp(session, customer) }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PusulaApp() {
-    val authController = remember { AuthController() }
-    DisposableEffect(authController) {
-        authController.start()
-        onDispose { authController.stop() }
-    }
+fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
+    val authController = session.auth
+    val customerState by customer.state.collectAsState()
+    // Bind before drawing an account's workspace; never render the preceding user's local state.
+    val currentUid = authController.account?.uid
+    LaunchedEffect(currentUid) { customer.bindAccount(currentUid) }
+    val cart = if (customerState.uid == currentUid) customerState.cart else emptyMap()
+    val favorites = if (customerState.uid == currentUid) customerState.favorites else emptySet()
+    val dark = customerState.dark
     var authMode by remember { mutableStateOf("login") }
     var showOrders by rememberSaveable { mutableStateOf(false) }
     var checkout by remember { mutableStateOf(false) }
@@ -68,9 +76,8 @@ fun PusulaApp() {
     var category by rememberSaveable { mutableStateOf("Tümü") }
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    val preferences = remember(context, authController.account?.uid) { LocalPreferences(context, authController.account?.uid) }
-    val catalog = remember { ProductCatalog() }
-    val orders = remember { Orders() }
+    val catalog = session.catalog
+    val orders = session.orders
     DisposableEffect(context) {
         val owner = context as? androidx.lifecycle.LifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -79,30 +86,17 @@ fun PusulaApp() {
         owner?.lifecycle?.addObserver(observer)
         onDispose { owner?.lifecycle?.removeObserver(observer) }
     }
-    DisposableEffect(authController.account?.uid, authController.canUseApp, catalog.roleConfirmed, catalog.isAdmin) {
-        if (authController.canUseApp && catalog.roleConfirmed) authController.account?.uid?.let { orders.start(it, catalog.isAdmin) }
-        onDispose { orders.stop() }
-    }
-    DisposableEffect(authController.account?.uid, authController.canUseApp) {
-        if (authController.canUseApp) authController.account?.uid?.let { catalog.start(it) }
-        onDispose { catalog.stop() }
-    }
     var campAttempt by remember { mutableIntStateOf(0) }
     val campFeed by rememberCampFeed(authController.canUseApp && catalog.roleConfirmed && !catalog.isAdmin, campAttempt)
     val mapCamps = campFeed.camps
     val campsLoading = campFeed.loading
     val campsError = campFeed.error
-    var dark by remember { mutableStateOf(preferences.loadDarkTheme()) }
-    val cart = remember(preferences) { mutableStateMapOf<String, Int>().apply { putAll(preferences.loadCart()) } }
-    var favorites by remember(preferences) { mutableStateOf(preferences.loadFavorites()) }
     var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     var campCategory by rememberSaveable { mutableStateOf("Tümü") }
     var campQuery by rememberSaveable { mutableStateOf("") }
-    LaunchedEffect(catalog.products, catalog.confirmed, preferences) {
-        if (catalog.confirmed && catalog.error == null) {
-            val valid = sanitizeCart(cart.toMap(), catalog.products)
-            if (valid != cart.toMap()) { cart.clear(); cart.putAll(valid); preferences.saveCart(valid) }
-        }
+    val catalogForAccount = session.catalogBelongsTo(currentUid)
+    LaunchedEffect(catalog.products, catalog.confirmed, catalog.error, customerState.uid, catalogForAccount) {
+        customer.reconcileCatalog(catalog.products, catalog.confirmed && catalogForAccount, catalog.error)
     }
     fun goHome() {
         showOrders = false
@@ -110,16 +104,11 @@ fun PusulaApp() {
         category = "Tümü"; query = ""
     }
     fun changeQuantity(product: Product, quantity: Int) {
-        val count = quantity.coerceIn(0, product.stock)
-        if (count == 0) cart.remove(product.id) else cart[product.id] = count
-        preferences.saveCart(cart.toMap())
+        val count = customer.changeQuantity(product, quantity)
         if (count > 0 && quantity > 0) scope.launch { snackbar.currentSnackbarData?.dismiss(); snackbar.showSnackbar("${product.name} · Sepette $count adet") }
     }
     fun isFavorite(camp: Campsite) = camp.id in favorites || camp.name in favorites
-    fun toggleFavorite(camp: Campsite) {
-        favorites = if (isFavorite(camp)) favorites - camp.id - camp.name else favorites + camp.id
-        preferences.saveFavorites(favorites)
-    }
+    fun toggleFavorite(camp: Campsite) = customer.toggleFavorite(camp)
     BackHandler(enabled = !catalog.isAdmin && (selectedProduct != null || selectedCamp != null || showOrders)) {
         showOrders = false; selectedProduct = null; selectedCamp = null
     }
@@ -167,12 +156,14 @@ fun PusulaApp() {
             return@PusulaTheme
         }
         if (catalog.isAdmin) {
-            AdminWorkspace(authController, catalog, orders, dark) { dark = it; preferences.saveDarkTheme(it) }
+            AdminWorkspace(authController, catalog, orders, dark) { customer.setDarkTheme(it) }
             return@PusulaTheme
         }
         if (checkout) AlertDialog(onDismissRequest = { if (!orders.busy) checkout = false },
             title = { Text("Kamp çantan hazır mı?") }, text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { Text("Toplam ${money(cartTotal(cart, catalog.products))}. Sipariş admin onayına gönderilecek. Bu aşamada ödeme alınmaz."); orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) } } },
-            confirmButton = { Button(enabled = !orders.busy, onClick = { orders.create(cart.toMap(), catalog.products, authController.account?.name.orEmpty()) { cart.clear(); preferences.saveCart(emptyMap()); checkout = false; showOrders = true } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
+            confirmButton = { Button(enabled = !orders.busy, onClick = { authController.account?.let { account ->
+                orders.create(cart, catalog.products, account.name) { customer.clearCartFor(account.uid); checkout = false; showOrders = true }
+            } }) { Text(if (orders.busy) "Gönderiliyor…" else "Sipariş oluştur") } },
             dismissButton = { TextButton(enabled = !orders.busy, onClick = { checkout = false }) { Text("Sepete dön") } })
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
@@ -250,7 +241,7 @@ fun PusulaApp() {
                     }
                     else -> {
                         profileItems(favorites.size, cart.values.sum(), dark,
-                            onDarkChange = { dark = it; preferences.saveDarkTheme(it) },
+                            onDarkChange = { customer.setDarkTheme(it) },
                             onOrders = { showOrders = true }, onFavorites = { tab = 2 }) {
                             AuthPanel(authController, authMode, isAdmin = false) { authMode = it }
                         }
@@ -265,58 +256,6 @@ fun PusulaApp() {
 @Composable internal fun Heading(title: String, subtitle: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Text(title, style = MaterialTheme.typography.headlineMedium); Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 }
-@Composable private fun SymbolPanel(symbol: String) {
-    Box(Modifier.fillMaxWidth().height(170.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.primaryContainer)), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { Text(symbol, fontSize = 70.sp) }
-}
 @Composable internal fun InfoCard(title: String, body: String) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
-}
-
-@Composable private fun StoreProductCard(product: Product, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier.heightIn(min = 324.dp), shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .7f)), elevation = CardDefaults.cardElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ProductPhoto(product.imageUrls.firstOrNull(), product.symbol, product.name, Modifier.fillMaxWidth().height(112.dp), productId = product.id)
-            Text(product.category, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(product.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, minLines = 2, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(money(product.priceKurus), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(if (product.stock == 0) "Stok tükendi" else "Stok: ${product.stock}", style = MaterialTheme.typography.labelSmall, color = if (product.stock == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Text("İncele  →", Modifier.padding(horizontal = 12.dp, vertical = 9.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
-        }
-    }
-}
-
-internal fun androidx.compose.foundation.lazy.LazyListScope.storeItems(
-    products: List<Product>, loading: Boolean, error: String?, query: String, category: String,
-    onQueryChange: (String) -> Unit, onCategoryChange: (String) -> Unit,
-    onSelectProduct: (String) -> Unit
-) {
-    item { OutdoorHero("Rotan doğa olsun.", "Kamp için ihtiyacın olan her şey bir arada.", compact = true) }
-    item { OutlinedTextField(value = query, onValueChange = { onQueryChange(it) }, label = { Text("Ürün ara") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) }
-    item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("Tümü", "Barınma", "Mutfak", "Ekipman").forEach { name -> FilterChip(selected = category == name, onClick = { onCategoryChange(name) }, label = { Text(name) }) }
-    } }
-    val filtered = products.filter { (category == "Tümü" || it.category == category) && it.name.contains(query, ignoreCase = true) }
-    if (filtered.isEmpty() && !loading && error == null) item { Text(if (products.isEmpty()) "Mağazada henüz satışa açık ürün yok." else "Aramana uygun ürün bulunamadı.") }
-    items(filtered.chunked(2), key = { row -> row.first().id }) { row ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            row.forEach { product ->
-                StoreProductCard(product, Modifier.weight(1f)) { onSelectProduct(product.id) }
-            }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
-        }
-    }
-}
-
-internal fun androidx.compose.foundation.lazy.LazyListScope.productDetailItems(
-    product: Product, quantity: Int, onAddToCart: () -> Unit
-) {
-    item { ProductPhoto(product.imageUrls.firstOrNull(), product.symbol, product.name, Modifier.fillMaxWidth().height(230.dp), detailed = true, productId = product.id) }
-    item { Heading(product.name, product.description) }
-    item { Text("${money(product.priceKurus)} · Stok: ${product.stock}", style = MaterialTheme.typography.titleLarge) }
-    item { Button(onClick = { onAddToCart() }, enabled = quantity < product.stock, modifier = Modifier.fillMaxWidth()) {
-        Text(if (quantity >= product.stock) "Stok sınırına ulaşıldı" else "Sepete ekle")
-    } }
 }

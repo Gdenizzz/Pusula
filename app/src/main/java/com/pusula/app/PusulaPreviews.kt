@@ -1,5 +1,8 @@
 package com.pusula.app
 
+import com.pusula.app.ui.store.storeItems
+import com.pusula.app.ui.store.productDetailItems
+
 import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*

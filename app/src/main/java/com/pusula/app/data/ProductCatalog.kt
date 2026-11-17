@@ -75,6 +75,7 @@ class ProductCatalog {
     }
     fun stop() {
         generation++
+        products = emptyList(); confirmed = false; loading = false; error = null
         productListener?.remove(); adminListener?.remove(); allProductListener?.remove()
         productListener = null; adminListener = null; allProductListener = null
         allProducts = emptyList(); adminError = null; adminLoading = false; writing = false; writeMessage = null
