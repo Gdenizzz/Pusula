@@ -20,6 +20,7 @@ import com.pusula.app.data.Campsite
 private data class CampViewport(val lat: Double, val lon: Double, val zoom: Double)
 
 @Composable fun TurkeyCampMap(camps: List<Campsite>, onSelectCamp: (String) -> Unit) {
+ if (androidx.compose.ui.platform.LocalInspectionMode.current) { CampMapDesignPreview(camps); return }
  val mapJson by produceState<ByteArray?>(null, camps) {
   value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.pusula.app.data.mapCampsJson(camps) }
  }

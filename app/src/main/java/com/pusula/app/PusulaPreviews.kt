@@ -1,70 +1,219 @@
 package com.pusula.app
 
+import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.pusula.app.auth.AuthPanelContent
-import com.pusula.app.data.DemoCatalog
-import com.pusula.app.admin.adminNotificationItems
+import com.pusula.app.auth.*
+import com.pusula.app.admin.*
+import com.pusula.app.data.*
 
-// These previews use the real UI with sample data, without Firebase, storage or WebView.
-@Preview(name = "Mağaza - Açık", group = "Mağaza", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun StoreLightPreview() { StorePreview() }
+// One catalog: every screen has matching light/dark variants at the same size.
+// Samples and no-op actions keep Studio away from Firebase, HTTP and persistent storage.
+@Preview(name = "Mağaza · Açık", group = "01 · Mağaza", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Mağaza · Koyu", group = "01 · Mağaza", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun StorePreview() {
+    var query by remember { mutableStateOf("") }; var category by remember { mutableStateOf("Tümü") }
+    PreviewScreen { storeItems(DemoCatalog.products, false, null, query, category, { query = it }, { category = it }, {}) }
+}
 
-@Preview(name = "Mağaza - Koyu", group = "Mağaza", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun StoreDarkPreview() { StorePreview(dark = true) }
+@Preview(name = "Mağaza – Küçük telefon · Açık", group = "01 · Mağaza", showBackground = true, widthDp = 360, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Mağaza – Küçük telefon · Koyu", group = "01 · Mağaza", showBackground = true, widthDp = 360, heightDp = 800, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun StoreCompactPreview() {
+    PreviewScreen { storeItems(DemoCatalog.products, false, null, "", "Tümü", {}, {}, {}) }
+}
 
-@Preview(name = "Mağaza - Küçük telefon", group = "Mağaza", showBackground = true, widthDp = 360, heightDp = 800)
-@Composable
-private fun StoreCompactPreview() { StorePreview() }
+@Preview(name = "Ürün detayı · Açık", group = "02 · Ürün", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Ürün detayı · Koyu", group = "02 · Ürün", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun ProductDetailPreview() {
+    var quantity by remember { mutableIntStateOf(0) }
+    PreviewScreen(back = true) { productDetailItems(DemoCatalog.products.first(), quantity) { quantity++ } }
+}
 
-@Preview(name = "Ürün detayı", group = "Ürün", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun ProductDetailPreview() {
-    PreviewFrame(back = true) { padding ->
-        var quantity by remember { mutableIntStateOf(0) }
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            item { Text("Mağaza • Güncel ürünler", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-            productDetailItems(DemoCatalog.products.first(), quantity) { quantity++ }
+@Preview(name = "Giriş · Açık", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Giriş · Koyu", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun LoginPreview() {
+    AuthPreview("login")
+}
+
+@Preview(name = "Kayıt · Açık", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Kayıt · Koyu", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun RegisterPreview() {
+    AuthPreview("register")
+}
+
+@Preview(name = "Şifre sıfırlama · Açık", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Şifre sıfırlama · Koyu", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun PasswordResetPreview() {
+    AuthPreview("reset")
+}
+
+@Preview(name = "E-posta doğrulama · Açık", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "E-posta doğrulama · Koyu", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun EmailVerificationPreview() {
+    PreviewFrame(signedIn = false) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp)) {
+            item { AuthPanelContent(account = Account("preview", "ornek@example.com", "Örnek Kullanıcı", false)) }
         }
     }
 }
 
-@Preview(name = "Giriş", group = "Hesap", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun LoginPreview() { AuthPreview("login") }
+@Preview(name = "Keşfet – Kamp haritası · Açık", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Keşfet – Kamp haritası · Koyu", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun ExploreMapPreview() {
+    var query by remember { mutableStateOf("") }; var category by remember { mutableStateOf("Tümü") }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    var favorites by remember { mutableStateOf(setOf(PreviewFixtures.camps.first().id)) }
+    val camps = PreviewFixtures.camps.filter { (category == "Tümü" || it.category.contains(category)) &&
+        (!favoritesOnly || it.id in favorites) && (it.name.contains(query, true) || it.city.contains(query, true)) }
+    val feed = CampFeed(CampSnapshot(PreviewFixtures.camps, PreviewFixtures.camps, 1794556800000))
+    PreviewScreen(selectedTab = 1, initialItem = 0) {
+        campExploreItems(feed, camps, query, category, favoritesOnly, favorites.size,
+            { query = it }, { category = it }, { favoritesOnly = !favoritesOnly },
+            { it.id in favorites }, { camp -> favorites = if (camp.id in favorites) favorites - camp.id else favorites + camp.id }, {}, {})
+    }
+}
 
-@Preview(name = "Kayıt", group = "Hesap", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun RegisterPreview() { AuthPreview("register") }
+@Preview(name = "Keşfet – Kamp listesi · Açık", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Keşfet – Kamp listesi · Koyu", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun ExploreListPreview() {
+    var query by remember { mutableStateOf("") }; var category by remember { mutableStateOf("Tümü") }
+    var favoritesOnly by remember { mutableStateOf(false) }
+    var favorites by remember { mutableStateOf(setOf(PreviewFixtures.camps.first().id)) }
+    val camps = PreviewFixtures.camps.filter { (category == "Tümü" || it.category.contains(category)) &&
+        (!favoritesOnly || it.id in favorites) && (it.name.contains(query, true) || it.city.contains(query, true)) }
+    val feed = CampFeed(CampSnapshot(PreviewFixtures.camps, PreviewFixtures.camps, 1794556800000))
+    PreviewScreen(selectedTab = 1, initialItem = 2) {
+        campExploreItems(feed, camps, query, category, favoritesOnly, favorites.size,
+            { query = it }, { category = it }, { favoritesOnly = !favoritesOnly },
+            { it.id in favorites }, { camp -> favorites = if (camp.id in favorites) favorites - camp.id else favorites + camp.id }, {}, {})
+    }
+}
 
-@Preview(name = "Şifre sıfırlama", group = "Hesap", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun PasswordResetPreview() { AuthPreview("reset") }
+@Preview(name = "Kamp alanı detayı · Açık", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Kamp alanı detayı · Koyu", group = "04 · Kamp alanları", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CampDetailPreview() {
+    var favorite by remember { mutableStateOf(false) }
+    PreviewScreen(selectedTab = 1, back = true) { campDetailItems(PreviewFixtures.camps.first(), favorite) { favorite = !favorite } }
+}
 
-@Composable
-private fun StorePreview(dark: Boolean = false) {
-    var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Tümü") }
-    PreviewFrame(dark = dark) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            item { Text("Mağaza • Güncel ürünler", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-            storeItems(DemoCatalog.products, false, null, query, category,
-                onQueryChange = { query = it }, onCategoryChange = { category = it }, onSelectProduct = {})
+@Preview(name = "Favorilerim · Açık", group = "05 · Favoriler", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Favorilerim · Koyu", group = "05 · Favoriler", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun FavoritesPreview() {
+    var favorites by remember { mutableStateOf(PreviewFixtures.camps.map { it.id }.toSet()) }
+    PreviewScreen(selectedTab = 2) { favoriteCampItems(PreviewFixtures.camps, favorites, false, {}, { favorites = favorites - it.id }, {}) }
+}
+
+@Preview(name = "Sepet · Açık", group = "06 · Sepet ve sipariş", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Sepet · Koyu", group = "06 · Sepet ve sipariş", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CartPreview() {
+    val products = DemoCatalog.products.take(2)
+    val cart = remember { mutableStateMapOf<String, Int>().apply { products.forEach { put(it.id, 1) } } }
+    PreviewScreen(selectedTab = 3) { cartItems(products, cart, true, false, null,
+        { product, count -> if (count <= 0) cart.remove(product.id) else cart[product.id] = count }, {}, {}) }
+}
+
+@Preview(name = "Siparişlerim · Açık", group = "06 · Sepet ve sipariş", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Siparişlerim · Koyu", group = "06 · Sepet ve sipariş", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CustomerOrdersPreview() {
+    PreviewScreen(selectedTab = 4, back = true) {
+        item { Heading("Siparişlerim", "Kamp hazırlığının durumunu buradan takip et.") }
+        PreviewFixtures.orders.forEach { order -> item { OrderCard(order, false, onSave = {}, onDecision = {}) } }
+    }
+}
+
+@Preview(name = "Profil · Açık", group = "07 · Profil", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Profil · Koyu", group = "07 · Profil", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CustomerProfilePreview() {
+    val systemDark = isSystemInDarkTheme()
+    var dark by remember(systemDark) { mutableStateOf(systemDark) }
+    PreviewScreen(selectedTab = 4, dark = dark) {
+        profileItems(2, 3, dark, { dark = it }, {}, {}) {
+            AuthPanelContent(account = previewAccount, accountSettings = { AccountSummary(it, false, onSettings = {}, onSignOut = {}) })
         }
     }
 }
 
-@Composable
-private fun AuthPreview(initialMode: String) {
+@Preview(name = "Yönetim paneli · Açık", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Yönetim paneli · Koyu", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun AdminDashboardPreview() {
+    PreviewScreen(adminSection = "dashboard") { item { AdminDashboard(DemoCatalog.products.size, 3, {}, {}, {}) } }
+}
+
+@Preview(name = "Yönetici – Kamp alanları · Açık", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Yönetici – Kamp alanları · Koyu", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun AdminCampsPreview() {
+    PreviewScreen(adminSection = "camps", back = true) {
+        adminCampItems(PreviewFixtures.camps, false, null, "", "Tümü", {}, {}, {}, {})
+    }
+}
+
+@Preview(name = "Yönetici – Siparişler · Açık", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Yönetici – Siparişler · Koyu", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun AdminOrdersPreview() {
+    PreviewScreen(adminSection = "orders", back = true) {
+        item { Heading("Sipariş yönetimi", "Onay sırasında fiyat ve stok tekrar kontrol edilir.") }
+        PreviewFixtures.orders.forEach { order -> item { OrderCard(order, true, onSave = {}, onDecision = {}) } }
+    }
+}
+
+@Preview(name = "Sipariş bildirimleri · Açık", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Sipariş bildirimleri · Koyu", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun AdminNotificationPreview() {
+    PreviewScreen(adminSection = "notifications", back = true) {
+        adminNotificationItems(PreviewFixtures.orders, setOf("preview-order-2"), false, null, {}, {})
+    }
+}
+
+@Preview(name = "Yönetici – Profil · Açık", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Yönetici – Profil · Koyu", group = "08 · Yönetim", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun AdminProfilePreview() {
+    PreviewScreen(adminSection = "profile") {
+        item { Heading("Yönetici profilim", "Yönetici hesap bilgileri ve tercihler.") }
+        item { AuthPanelContent(account = previewAccount, accountSettings = { AccountSummary(it, true, onSettings = {}, onSignOut = {}) }) }
+        item { Card(Modifier.fillMaxWidth()) { Row(Modifier.padding(18.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Koyu tema"); Switch(checked = isSystemInDarkTheme(), onCheckedChange = {})
+        } } }
+    }
+}
+
+@Preview(name = "Kamp hava durumu · Açık", group = "09 · Hava durumu", showBackground = true, widthDp = 412, heightDp = 1000, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Kamp hava durumu · Koyu", group = "09 · Hava durumu", showBackground = true, widthDp = 412, heightDp = 1000, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CampWeatherPreview() {
+    PreviewScreen(selectedTab = 1, back = true) {
+        item { Text(PreviewFixtures.camps.first().name, style = MaterialTheme.typography.titleLarge) }
+        item { CampWeatherContent(CampWeatherState(PreviewFixtures.weather)) {} }
+    }
+}
+
+@Preview(name = "Hava durumu – Bağlantı hatası · Açık", group = "09 · Hava durumu", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Hava durumu – Bağlantı hatası · Koyu", group = "09 · Hava durumu", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun CampWeatherErrorPreview() {
+    PreviewScreen(selectedTab = 1, back = true) { item { CampWeatherContent(CampWeatherState(error = true)) {} } }
+}
+
+@Preview(name = "Tüm ürün görselleri · Açık", group = "10 · Görsel kataloğu", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Tüm ürün görselleri · Koyu", group = "10 · Görsel kataloğu", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable private fun ProductIllustrationsPreview() {
+    PreviewScreen {
+        DemoCatalog.products.forEach { product -> item { Card { Column(Modifier.padding(12.dp)) {
+            ProductPhoto(null, product.symbol, product.name, Modifier.fillMaxWidth().height(150.dp), productId = product.id)
+            Text(product.name, style = MaterialTheme.typography.titleMedium)
+        } } } }
+    }
+}
+
+private val previewAccount = Account("preview-customer", "ornek@example.com", "Örnek Kullanıcı", true)
+
+@Composable private fun AuthPreview(initialMode: String) {
     var mode by remember { mutableStateOf(initialMode) }
     PreviewFrame(signedIn = false, back = mode != "login", onBack = { mode = "login" }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -74,77 +223,30 @@ private fun AuthPreview(initialMode: String) {
     }
 }
 
+@Composable private fun PreviewScreen(
+    selectedTab: Int = 0, back: Boolean = false, adminSection: String? = null, initialItem: Int = 0,
+    dark: Boolean = isSystemInDarkTheme(), content: LazyListScope.() -> Unit
+) {
+    PreviewFrame(dark = dark, back = back, selectedTab = selectedTab, adminSection = adminSection) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), state = rememberLazyListState(initialFirstVisibleItemIndex = initialItem),
+            contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PreviewFrame(
-    dark: Boolean = false, signedIn: Boolean = true, back: Boolean = false, selectedTab: Int = 0,
-    onBack: () -> Unit = {}, navigation: (@Composable () -> Unit)? = null, content: @Composable (PaddingValues) -> Unit
+@Composable private fun PreviewFrame(
+    dark: Boolean = isSystemInDarkTheme(), signedIn: Boolean = true, back: Boolean = false, selectedTab: Int = 0,
+    onBack: () -> Unit = {}, adminSection: String? = null, content: @Composable (PaddingValues) -> Unit
 ) {
     PusulaTheme(dark) {
-        Scaffold(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-            topBar = { CenterAlignedTopAppBar(
-                title = { PusulaBrand() },
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground,
+            topBar = { CenterAlignedTopAppBar(title = { PusulaBrand() },
                 navigationIcon = { if (back) NavigationArrow(onBack) },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-            ) },
-            bottomBar = { if (navigation != null) navigation() else if (signedIn) PusulaNavigationBar(selectedTab) {} },
-            content = content
-        )
-    }
-}
-
-@Preview(name = "Tum urun gorselleri", group = "Urunler", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun ProductIllustrationsPreview() {
-    PusulaTheme {
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(DemoCatalog.products.size) { index ->
-                val product = DemoCatalog.products[index]
-                Card {
-                    Column(Modifier.padding(12.dp)) {
-                        ProductPhoto(null, product.symbol, product.name, Modifier.fillMaxWidth().height(150.dp), productId = product.id)
-                        Text(product.name, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Preview(name = "Yonetim paneli", group = "Admin", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun AdminDashboardPreview() {
-    PreviewFrame(back = true, signedIn = false, navigation = { com.pusula.app.admin.AdminNavigationBar("dashboard") {} }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp)) {
-            item { com.pusula.app.admin.AdminDashboard(DemoCatalog.products.size, 3, {}, {}, {}) }
-        }
-    }
-}
-
-@Preview(name = "Favorilerim", group = "Kamp", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable
-private fun FavoritesPreview() {
-    PreviewFrame(selectedTab = 2) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            favoriteCampItems(listOf(previewCamp), setOf(previewCamp.id), false, {}, {}, {})
-        }
-    }
-}
-
-private val previewCamp = com.pusula.app.data.Campsite("Örnek Kamp Alanı", "Örnek il", "Önizleme verisi", "WC · Duş", "https://www.openstreetmap.org", "Örnek kamp", "Doğa", "Yalnızca tasarım önizlemesi", "preview/camp")
-
-
-@Preview(name = "Sipariş bildirimleri", group = "Admin", showBackground = true, widthDp = 412, heightDp = 915)
-@Composable private fun AdminNotificationPreview() {
-    val sample = listOf(
-        com.pusula.app.data.Order("preview-order-1", "preview-customer", "Örnek Müşteri", "pending", emptyList(), 349900, 1794480000000),
-        com.pusula.app.data.Order("preview-order-2", "preview-customer", "Örnek Müşteri", "approved", emptyList(), 64900, 1794470000000)
-    )
-    PreviewFrame(back = true, signedIn = false) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            adminNotificationItems(sample, setOf("preview-order-2"), false, null, {}, {})
-        }
+                actions = { if (adminSection != null) IconButton(onClick = {}) {
+                    Icon(painterResource(R.drawable.ic_notifications), contentDescription = "Bildirimler", modifier = Modifier.size(26.dp))
+                } },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) },
+            bottomBar = { if (adminSection != null) AdminNavigationBar(adminSection) {} else if (signedIn) PusulaNavigationBar(selectedTab) {} },
+            content = content)
     }
 }

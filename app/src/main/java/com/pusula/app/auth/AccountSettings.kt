@@ -16,20 +16,9 @@ import androidx.compose.ui.unit.dp
     var settings by remember(account.uid) { mutableStateOf(false) }
     var confirmation by remember(account.uid) { mutableStateOf<String?>(null) }
     var name by remember(account.uid, account.name) { mutableStateOf(account.name) }
-    Text(account.name.ifBlank { "Pusula hesabım" }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-    Text(account.email)
-    Text(if (isAdmin) "Yönetici · E-posta doğrulandı" else "✓ E-posta doğrulandı", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-    OutlinedButton(onClick = { controller.clearMessage(); settings = true }, enabled = !controller.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Hesap ayarları →") }
-    OutlinedButton(
-        onClick = { controller.clearMessage(); confirmation = "logout" },
-        enabled = !controller.busy,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
-    ) {
-        Icon(androidx.compose.ui.res.painterResource(com.pusula.app.R.drawable.ic_nav_logout), contentDescription = null, modifier = Modifier.size(22.dp))
-        Spacer(Modifier.width(10.dp))
-        Text("Çıkış yap")
-    }
+    AccountSummary(account, isAdmin, controller.busy,
+        onSettings = { controller.clearMessage(); settings = true },
+        onSignOut = { controller.clearMessage(); confirmation = "logout" })
     if (settings && confirmation == null) AlertDialog(
         onDismissRequest = { if (!controller.busy) { settings = false; name = account.name } },
         title = { Text("Hesap ayarları") },

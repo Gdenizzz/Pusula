@@ -234,25 +234,10 @@ fun PusulaApp() {
                             (!favoritesOnly || isFavorite(camp)) &&
                             (camp.name.contains(campQuery, ignoreCase = true) || camp.city.contains(campQuery, ignoreCase = true))
                         }
-                        item { CampFeedStatus(campFeed) { campAttempt++ } }
-                        item(key = "turkey-camp-map") {
-                            if (camps.isNotEmpty()) TurkeyCampMap(camps) { id -> selectedCamp = id }
-                            else if (campsError != null) InfoCard("Harita hazırlanamadı", campsError.orEmpty())
-                            else if (campsLoading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Kamp haritası hazırlanıyor…") }
-                            else InfoCard("Kamp alanı bulunamadı", "Kaynakta gösterilebilecek kamp kaydı yok.")
-                        }
-                        item { Heading("Kamp alanları", "Haritada ve listede aynı kaynaktan alınan alanlar gösterilir.") }
-                        item { OutlinedTextField(value = campQuery, onValueChange = { campQuery = it }, label = { Text("Kamp alanı veya şehir ara") }, singleLine = true, modifier = Modifier.fillMaxWidth()) }
-                        item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("Tümü", "Deniz", "Göl", "Orman", "Doğa", "Tesis").forEach { value -> FilterChip(selected = campCategory == value, onClick = { campCategory = value }, label = { Text(value) }) }
-                        } }
-                        item { FilterChip(selected = favoritesOnly, onClick = { favoritesOnly = !favoritesOnly }, label = { Text("♥ Yalnızca favorilerim (${favorites.size})") }) }
-                        if (camps.isEmpty()) item { InfoCard("Kamp alanı bulunamadı", "Arama ve filtreleri değiştirebilir veya bir kamp alanını favorilerine ekleyebilirsin.") }
-                        items(camps, key = { it.id }) { camp ->
-                            Card(Modifier.fillMaxWidth().animateContentSize().clickable { selectedCamp = camp.id }) { Column(Modifier.padding(20.dp)) {
-                                Text("${camp.city} · ${camp.category}", color = MaterialTheme.colorScheme.primary); Text(camp.name, style = MaterialTheme.typography.titleLarge); Text(camp.description); Text(camp.recommendation, style = MaterialTheme.typography.bodySmall); Text("Harita ve detay →", modifier = Modifier.padding(top = 12.dp)); TextButton(onClick = { toggleFavorite(camp) }) { Text(if (isFavorite(camp)) "♥ Favoride" else "♡ Favoriye ekle") }
-                            } }
-                        }
+                        campExploreItems(campFeed, camps, campQuery, campCategory, favoritesOnly, favorites.size,
+                            onQuery = { campQuery = it }, onCategory = { campCategory = it },
+                            onFavoritesOnly = { favoritesOnly = !favoritesOnly }, isFavorite = ::isFavorite,
+                            onToggleFavorite = ::toggleFavorite, onSelect = { selectedCamp = it }, onRefresh = { campAttempt++ })
                     }
                     tab == 2 -> {
                         favoriteCampItems(campFeed.allCamps, favorites, campsLoading,
@@ -260,49 +245,14 @@ fun PusulaApp() {
                         campsError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
                     }
                     tab == 3 -> {
-                        item { Heading("Sepetin", "Kamp hazırlığını tamamla.") }
-                        if (cart.isEmpty()) item { InfoCard("Sepetin henüz boş", "Mağazadan bir ürün seçip sepete ekleyebilirsin."); Button(onClick = { tab = 0 }) { Text("Mağazaya git") } }
-                        items(catalog.products.filter { cart.containsKey(it.id) }, key = { it.id }) { product ->
-                            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) {
-                                Text(product.name, fontWeight = FontWeight.Bold)
-                                Text(money(product.priceKurus * (cart[product.id] ?: 0)))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { changeQuantity(product, (cart[product.id] ?: 0) - 1) }) { Text("−") }
-                                    AnimatedContent(targetState = cart[product.id] ?: 0, label = "Sepet adedi") { count -> Text("$count") }
-                                    TextButton(onClick = { changeQuantity(product, (cart[product.id] ?: 0) + 1) }, enabled = (cart[product.id] ?: 0) < product.stock) { Text("+") }
-                                    Spacer(Modifier.weight(1f)); TextButton(onClick = { changeQuantity(product, 0) }) { Text("Kaldır") }
-                                }
-                            } }
-                        }
-                        if (cart.isNotEmpty()) {
-                            item { Text("Toplam: ${money(cartTotal(cart, catalog.products))}", style = MaterialTheme.typography.titleLarge) }
-                            item {
-                                orders.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                                Button(onClick = { checkout = true }, enabled = !orders.busy && catalog.confirmed, modifier = Modifier.fillMaxWidth()) { Text("Siparişi tamamla") }
-                                Text("Stok ve fiyat onay sırasında tekrar kontrol edilir.", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
+                        cartItems(catalog.products, cart, catalog.confirmed, orders.busy, orders.error,
+                            onQuantity = ::changeQuantity, onCheckout = { checkout = true }, onStore = { tab = 0 })
                     }
                     else -> {
-                        item { Heading("Profilim", "Hesabın, siparişlerin ve tercihlerin.") }
-                        item { AuthPanel(authController, authMode, isAdmin = false) { authMode = it } }
-                        item {
-                            Card(Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text("Kamp hazırlığım", style = MaterialTheme.typography.titleMedium)
-                                    Text("${favorites.size} favori kamp alanı · ${cart.values.sum()} ürün sepette")
-                                    Button(onClick = { showOrders = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siparişlerim →") }
-                                    OutlinedButton(onClick = { tab = 2 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favori kamp alanlarım →") }
-                                }
-                            }
-                        }
-                        item {
-                            Card(Modifier.fillMaxWidth()) {
-                                Row(Modifier.padding(18.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) { Text("Görünüm", style = MaterialTheme.typography.titleMedium); Text("Koyu tema", style = MaterialTheme.typography.bodyMedium) }
-                                    Switch(checked = dark, onCheckedChange = { dark = it; preferences.saveDarkTheme(it) })
-                                }
-                            }
+                        profileItems(favorites.size, cart.values.sum(), dark,
+                            onDarkChange = { dark = it; preferences.saveDarkTheme(it) },
+                            onOrders = { showOrders = true }, onFavorites = { tab = 2 }) {
+                            AuthPanel(authController, authMode, isAdmin = false) { authMode = it }
                         }
 
                     }
@@ -318,7 +268,7 @@ fun PusulaApp() {
 @Composable private fun SymbolPanel(symbol: String) {
     Box(Modifier.fillMaxWidth().height(170.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.primaryContainer)), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) { Text(symbol, fontSize = 70.sp) }
 }
-@Composable private fun InfoCard(title: String, body: String) {
+@Composable internal fun InfoCard(title: String, body: String) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(title, style = MaterialTheme.typography.titleMedium); Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
 }
 

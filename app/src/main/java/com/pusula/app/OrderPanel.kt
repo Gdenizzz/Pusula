@@ -61,28 +61,12 @@ import kotlinx.coroutines.withContext
         val visible = visibleOrders(orders.list, uid, admin, selectedOrderId)
         if (visible.isEmpty() && !orders.loading && orders.error == null) Text(if (selectedOrderId != null) "Bu sipariş artık mevcut değil veya görüntüleme yetkin yok. Geri dönerek bildirimlerini kontrol edebilirsin." else "Henüz sipariş yok.")
         visible.forEach { order ->
-            Card(Modifier.fillMaxWidth().animateContentSize()) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Sipariş no: ${orderReference(order.id)}", style = MaterialTheme.typography.titleMedium)
-                    Surface(color = when (order.status) { "approved" -> MaterialTheme.colorScheme.primaryContainer; "rejected" -> MaterialTheme.colorScheme.errorContainer; else -> MaterialTheme.colorScheme.secondaryContainer }, shape = MaterialTheme.shapes.small) {
-                        Text(when (order.status) { "approved" -> "✓ Onaylandı"; "rejected" -> "Reddedildi"; else -> "◷ Onay bekliyor" }, Modifier.padding(10.dp))
-                    }
-                    if (admin) Text(order.customerName)
-                    if (order.createdAt > 0) Text("${orderTime(order.createdAt)} · Türkiye saati", style = MaterialTheme.typography.bodySmall)
-                    order.lines.forEach { Text("${it.name} × ${it.quantity} · ${money(it.priceKurus * it.quantity)}") }
-                    HorizontalDivider()
-                    Text("Toplam: ${money(order.totalKurus)}", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = {
+            OrderCard(order, admin, orders.busy, exporting || documentOrderId != null,
+                onSave = {
                         documentOrderId = order.id; documentViewerUid = uid
                         documentMessage = null; documentError = null
                         saveDocument.launch(orderReference(order.id).replace(Regex("[^A-Z0-9-]"), "_") + ".pdf")
-                    }, enabled = !exporting && documentOrderId == null, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Sipariş belgesini kaydet (PDF)") }
-                    if (admin && order.status == "pending") Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { decision = order to true }, enabled = !orders.busy) { Text("Onayla") }
-                        OutlinedButton(onClick = { decision = order to false }, enabled = !orders.busy) { Text("Reddet") }
-                    }
-                }
-            }
+                }, onDecision = { approve -> decision = order to approve })
         }
     }
     decision?.let { (order, approve) ->

@@ -21,6 +21,7 @@ internal fun LazyListScope.campDetailItems(camp: Campsite, isFavorite: Boolean =
     if (onFavorite != null) item {
         OutlinedButton(onClick = onFavorite, modifier = Modifier.fillMaxWidth()) { Text(if (isFavorite) "♥ Favorilerden çıkar" else "♡ Favorilere ekle") }
     }
+    item(key = "camp-weather:${camp.id}") { CampWeatherCard(camp) }
     item {
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Kaynak bilgileri", style = MaterialTheme.typography.titleMedium)
