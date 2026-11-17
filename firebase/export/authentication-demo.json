@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2026-11-17T19:36:16.144Z",
+  "accounts": [
+    {
+      "uid": "demo-user-001",
+      "email": "demo-user-001@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-002",
+      "email": "demo-user-002@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-003",
+      "email": "demo-user-003@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-004",
+      "email": "demo-user-004@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    }
+  ]
+}

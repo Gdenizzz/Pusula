@@ -72,7 +72,7 @@ Sipariş kalemlerinde ürün kimliği, sipariş anındaki ürün adı, birim fiy
 ## Kalan işler
 
 - Admin servisi ve canlı Firestore kuralları 12 Kasım 2026 tarihinde yapılandırıldı. Uygulama içindeki canlı admin/kullanıcı akışları ayrıca denenmeli.
-- Hava durumu API entegrasyonu ve iki farklı ekranda iki farklı web API şartı tamamlanmalı.
+- Hava durumu API entegrasyonu 13 Kasım 2026 tarihinde tamamlandı: Keşfet ekranında kamp API'si, kamp detayında Open-Meteo kullanılır. Güncel teslim kontrolü `teslim-kontrol-listesi.md` dosyasındadır.
 - Veritabanındaki gerçek kayıt sayıları kontrol edilmeli; uygun dışa aktarma/yedek hazırlanmalı.
 - Word şablonunda 4–6 sayfalık rapor hazırlanmalı; `veri-modeli.md` içindeki ERD ve akış rapora aktarılmalı.
 - Teslim paketi, erişilebilir indirme bağlantısı ve son GitHub paylaşımı hazırlanmalı.

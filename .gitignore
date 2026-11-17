@@ -21,3 +21,7 @@ secrets/
 .firebase/
 *-debug.log
 firebase-debug.*.log
+
+# Release identity is private, even outside secrets/.
+*.p12
+release-signing.properties

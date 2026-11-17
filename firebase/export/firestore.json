@@ -1,0 +1,1128 @@
+{
+  "format": "pusula-firestore-json",
+  "version": 1,
+  "sourceProject": "pusula-7d675",
+  "capturedAt": "2026-11-17T19:36:16.144Z",
+  "anonymized": true,
+  "documents": [
+    {
+      "path": "adminAudit/XbPPUZx2R6ZxkUxgvaCP",
+      "data": {
+        "type": "map",
+        "fields": {
+          "actorUid": {
+            "type": "string",
+            "value": "demo-user-005"
+          },
+          "targetUid": {
+            "type": "string",
+            "value": "demo-user-002"
+          },
+          "previousAdminUid": {
+            "type": "string",
+            "value": "Paylaşım yedeğinde anonimleştirildi."
+          },
+          "action": {
+            "type": "string",
+            "value": "admin_transferred"
+          },
+          "result": {
+            "type": "string",
+            "value": "completed"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1794470053,
+            "nanoseconds": 53000000
+          },
+          "finishedAt": {
+            "type": "timestamp",
+            "seconds": 1794470053,
+            "nanoseconds": 53000000
+          }
+        }
+      }
+    },
+    {
+      "path": "admins/demo-user-001",
+      "data": {
+        "type": "map",
+        "fields": {
+          "enabled": {
+            "type": "boolean",
+            "value": false
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1794470053,
+            "nanoseconds": 53000000
+          }
+        }
+      }
+    },
+    {
+      "path": "admins/demo-user-002",
+      "data": {
+        "type": "map",
+        "fields": {
+          "enabled": {
+            "type": "boolean",
+            "value": true
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1794470053,
+            "nanoseconds": 53000000
+          }
+        }
+      }
+    },
+    {
+      "path": "orders/GELJqMalRfBlihbnrSuc",
+      "data": {
+        "type": "map",
+        "fields": {
+          "totalKurus": {
+            "type": "integer",
+            "value": "1263300"
+          },
+          "ownerUid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "items": {
+            "type": "array",
+            "values": [
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "1"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "mat"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Kamp Matı"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "64900"
+                  }
+                }
+              },
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "16"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "lamp"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Kamp Feneri"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "74900"
+                  }
+                }
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1790860046,
+            "nanoseconds": 974000000
+          },
+          "status": {
+            "type": "string",
+            "value": "approved"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1790860090,
+            "nanoseconds": 660000000
+          }
+        }
+      }
+    },
+    {
+      "path": "orders/XZJPoItvmQ7r85DyrZ6c",
+      "data": {
+        "type": "map",
+        "fields": {
+          "totalKurus": {
+            "type": "integer",
+            "value": "909300"
+          },
+          "ownerUid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "items": {
+            "type": "array",
+            "values": [
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "7"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "stove"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Taşınabilir Ocak"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "129900"
+                  }
+                }
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1790942139,
+            "nanoseconds": 142000000
+          },
+          "status": {
+            "type": "string",
+            "value": "rejected"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1790942177,
+            "nanoseconds": 838000000
+          }
+        }
+      }
+    },
+    {
+      "path": "products/bag",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☾"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Uyku Tulumu"
+          },
+          "description": {
+            "type": "string",
+            "value": "Serin geceler için kompakt uyku tulumu."
+          },
+          "category": {
+            "type": "string",
+            "value": "Barınma"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "12"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "179900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/bottle",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "◉"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Termos"
+          },
+          "description": {
+            "type": "string",
+            "value": "Yürüyüşlerde içecek taşımak için 750 ml termos."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "14"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "89900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/chair",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "⑁"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Katlanır Sandalye"
+          },
+          "description": {
+            "type": "string",
+            "value": "Taşıma çantasıyla katlanabilir kamp sandalyesi."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "11"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "109900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/compass",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "✥"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Pusula"
+          },
+          "description": {
+            "type": "string",
+            "value": "Doğada yön bulmak için mekanik pusula."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "18"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "44900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/cookset",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "♨"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Kamp Tencere Seti"
+          },
+          "description": {
+            "type": "string",
+            "value": "Dış mekân yemek hazırlığı için iç içe geçen kaplar."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "14"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "99900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/cooler",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "▣"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Soğutucu Çanta"
+          },
+          "description": {
+            "type": "string",
+            "value": "Yiyecek ve içecekleri taşımak için yalıtımlı çanta."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "16"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "89900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/cup",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☕"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Çelik Kamp Kupası"
+          },
+          "description": {
+            "type": "string",
+            "value": "Dayanıklı paslanmaz çelik kupa."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "25"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "34900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/cutlery",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☕"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Katlanır Çatal Kaşık"
+          },
+          "description": {
+            "type": "string",
+            "value": "Çantada az yer kaplayan kamp yemek takımı."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "30"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "24900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/firstaid",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "+"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "İlk Yardım Çantası"
+          },
+          "description": {
+            "type": "string",
+            "value": "Temel ilk yardım malzemelerini taşımak için kompakt çanta."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "25"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "49900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/headlamp",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☼"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Kafa Lambası"
+          },
+          "description": {
+            "type": "string",
+            "value": "Ellerini serbest bırakan ayarlanabilir yürüyüş lambası."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "18"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "59900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/KP4LzJC4PDDWHOC16U7M",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "⛺"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Şemsiye"
+          },
+          "description": {
+            "type": "string",
+            "value": "Şemsiye"
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "10000"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "45"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/lamp",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☼"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Kamp Feneri"
+          },
+          "description": {
+            "type": "string",
+            "value": "Çadır içi ve kamp çevresi için taşınabilir aydınlatma."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "74900"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "20"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/mat",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "▤"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Kamp Matı"
+          },
+          "description": {
+            "type": "string",
+            "value": "Zeminden yalıtım sağlayan hafif mat."
+          },
+          "category": {
+            "type": "string",
+            "value": "Barınma"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "64900"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "19"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/pack",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "▣"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Yürüyüş Çantası"
+          },
+          "description": {
+            "type": "string",
+            "value": "Ayarlanabilir askılı, 40 litre sırt çantası."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "9"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "219900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/pillow",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☾"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Şişme Kamp Yastığı"
+          },
+          "description": {
+            "type": "string",
+            "value": "Kamp geceleri için kompakt şişme yastık."
+          },
+          "category": {
+            "type": "string",
+            "value": "Barınma"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "24"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "34900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/poles",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "⑁"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Yürüyüş Batonları"
+          },
+          "description": {
+            "type": "string",
+            "value": "Yürüyüş için ayarlanabilir iki baton."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "15"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "119900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/raincoat",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "☂"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Yağmurluk"
+          },
+          "description": {
+            "type": "string",
+            "value": "Yağmurlu yürüyüşlerde kullanılabilen hafif yağmurluk."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "22"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "79900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/stove",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "♨"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Taşınabilir Ocak"
+          },
+          "description": {
+            "type": "string",
+            "value": "Açık havada yemek hazırlamak için kompakt ocak."
+          },
+          "category": {
+            "type": "string",
+            "value": "Mutfak"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "7"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "129900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/table",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "▤"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Katlanır Kamp Masası"
+          },
+          "description": {
+            "type": "string",
+            "value": "Kamp mutfağı için kolay taşınan katlanır masa."
+          },
+          "category": {
+            "type": "string",
+            "value": "Ekipman"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "10"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "159900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/tarp",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "⛺"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "Kamp Tentesi"
+          },
+          "description": {
+            "type": "string",
+            "value": "Kamp alanında gölgelik kurmak için taşınabilir tente."
+          },
+          "category": {
+            "type": "string",
+            "value": "Barınma"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "12"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "129900"
+          }
+        }
+      }
+    },
+    {
+      "path": "products/tent",
+      "data": {
+        "type": "map",
+        "fields": {
+          "symbol": {
+            "type": "string",
+            "value": "⛺"
+          },
+          "imageUrls": {
+            "type": "array",
+            "values": []
+          },
+          "name": {
+            "type": "string",
+            "value": "İki Kişilik Çadır"
+          },
+          "description": {
+            "type": "string",
+            "value": "Çift katmanlı, hafif ve kolay kurulabilen kamp çadırı."
+          },
+          "category": {
+            "type": "string",
+            "value": "Barınma"
+          },
+          "stock": {
+            "type": "integer",
+            "value": "8"
+          },
+          "isOnSale": {
+            "type": "boolean",
+            "value": true
+          },
+          "priceKurus": {
+            "type": "integer",
+            "value": "349900"
+          }
+        }
+      }
+    },
+    {
+      "path": "users/demo-user-001",
+      "data": {
+        "type": "map",
+        "fields": {
+          "emailVerified": {
+            "type": "boolean",
+            "value": true
+          },
+          "uid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "name": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "email": {
+            "type": "string",
+            "value": "ornek@example.invalid"
+          },
+          "status": {
+            "type": "string",
+            "value": "active"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1794551445,
+            "nanoseconds": 70000000
+          }
+        }
+      }
+    },
+    {
+      "path": "users/demo-user-002",
+      "data": {
+        "type": "map",
+        "fields": {
+          "uid": {
+            "type": "string",
+            "value": "demo-user-002"
+          },
+          "name": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "email": {
+            "type": "string",
+            "value": "ornek@example.invalid"
+          },
+          "status": {
+            "type": "string",
+            "value": "active"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "value": true
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1794551682,
+            "nanoseconds": 130000000
+          }
+        }
+      }
+    }
+  ]
+}
