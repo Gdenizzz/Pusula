@@ -2,7 +2,7 @@
   "format": "pusula-firestore-json",
   "version": 1,
   "sourceProject": "pusula-7d675",
-  "capturedAt": "2026-11-17T19:36:16.144Z",
+  "capturedAt": "2026-11-18T00:36:30.984Z",
   "anonymized": true,
   "documents": [
     {
@@ -12,7 +12,7 @@
         "fields": {
           "actorUid": {
             "type": "string",
-            "value": "demo-user-005"
+            "value": "demo-user-006"
           },
           "targetUid": {
             "type": "string",
@@ -1120,6 +1120,39 @@
             "type": "timestamp",
             "seconds": 1794551682,
             "nanoseconds": 130000000
+          }
+        }
+      }
+    },
+    {
+      "path": "users/demo-user-003",
+      "data": {
+        "type": "map",
+        "fields": {
+          "uid": {
+            "type": "string",
+            "value": "demo-user-003"
+          },
+          "name": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "email": {
+            "type": "string",
+            "value": "ornek@example.invalid"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "value": true
+          },
+          "status": {
+            "type": "string",
+            "value": "active"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1794961509,
+            "nanoseconds": 823000000
           }
         }
       }

@@ -1,3 +1,4 @@
+import { servePublicPage, allowedDeletionOrigin } from './public-pages.js';
 import { createServer } from 'node:http';
 import { ApiError } from './service.js';
 
@@ -25,8 +26,9 @@ export function createHttpServer(service, camps) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     try {
-      if (req.headers.origin) throw new ApiError(403, 'Tarayıcı istekleri kabul edilmiyor.');
       const url = new URL(req.url, 'http://localhost');
+      if (servePublicPage(req, res, url.pathname)) return;
+      if (req.headers.origin && !(req.method === 'POST' && url.pathname === '/v1/me/delete' && allowedDeletionOrigin(req.headers.origin))) throw new ApiError(403, 'Tarayıcı isteği kabul edilmiyor.');
       const token = /^Bearer (\S+)$/u.exec(req.headers.authorization || '')?.[1];
       let result;
       if (req.method === 'GET' && url.pathname === '/health') result = { ok: true, service: "pusula-account-service" };
@@ -34,6 +36,7 @@ export function createHttpServer(service, camps) {
       else if (req.method === 'GET' && url.pathname === '/v1/admin/users') result = await service.listUsers(token, url.searchParams.get('pageToken'));
       else if (req.method === 'GET' && url.pathname === '/v1/admin/audit') result = await service.auditLog(token);
       else if (req.method === 'POST' && url.pathname === '/v1/me/sync') result = await service.syncSelf(token);
+      else if (req.method === 'POST' && url.pathname === '/v1/me/delete') result = await service.deleteSelf(token, await jsonBody(req));
       else if (req.method === 'POST' && url.pathname === '/v1/me/deactivate') result = await service.deactivateSelf(token, await jsonBody(req));
       else {
         const match = /^\/v1\/admin\/users\/([^/]+)(\/status)?$/u.exec(url.pathname);

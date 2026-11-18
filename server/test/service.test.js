@@ -16,7 +16,8 @@ function fixture() {
     admin: { uid: 'admin', email_verified: true, auth_time: now / 1000 },
     user: { uid: 'user', email_verified: true, auth_time: now / 1000, admin: true },
     stale: { uid: 'admin', email_verified: true, auth_time: now / 1000 - 3600 },
-    unverified: { uid: 'admin', email_verified: false, auth_time: now / 1000 }
+    unverified: { uid: 'admin', email_verified: false, auth_time: now / 1000 },
+    'stale-user': { uid: 'user', email_verified: true, auth_time: now / 1000 - 3600 }
   };
   const auth = {
     async verifyIdToken(token, checkRevoked) { assert.equal(checkRevoked, true); if (!claims[token]) throw Error('bad token'); return claims[token]; },
@@ -28,6 +29,11 @@ function fixture() {
   };
   const deps = {
     now: () => now, auth,
+    accountData: {
+      async erase(uid) { adminIds.delete(uid); },
+      async pending() { return [...profiles].filter(([, p]) => p.status === 'deleting').map(([uid]) => uid); },
+      async purgeExpired(time) { for (const [uid, p] of profiles) if (p.status === 'deleted' && p.purgeAfter <= time) profiles.delete(uid); }
+    },
     profiles: { async get(uid) { return profiles.get(uid); }, async merge(uid, value) { profiles.set(uid, { ...profiles.get(uid), ...value }); }, async replace(uid, value) { profiles.set(uid, value); } },
     admins: { async has(uid) { return adminIds.has(uid); }, async flags(uids) { return new Set(uids.filter(uid => adminIds.has(uid))); } },
     audit: { async begin(event) { events.push({ ...event, result: 'requested' }); return events.length - 1; }, async finish(i, result) { events[i].result = result; }, async list() { return events; } }
@@ -154,4 +160,75 @@ test('Firebase UTC metadata is converted into a date format Android can display'
   f.records.get('user').metadata = { creationTime: 'Thu, 12 Nov 2026 06:00:00 GMT', lastSignInTime: 'invalid' };
   const user = (await f.service.listUsers('admin')).users.find(u => u.uid === 'user');
   assert.equal(user.createdAt, '2026-11-12T06:00:00.000Z'); assert.equal(user.lastSignInAt, '');
+});
+
+test('self deletion requires a recent identity, explicit confirmation and matching own email', async () => {
+  const f = fixture();
+  await rejectsStatus(f.service.deleteSelf(null, {}), 401);
+  await rejectsStatus(f.service.deleteSelf('bad-token', {}), 401);
+  await rejectsStatus(f.service.deleteSelf('stale-user', { confirm: true, confirmationEmail: 'user@example.com' }), 401);
+  await rejectsStatus(f.service.deleteSelf('user', { confirm: false, confirmationEmail: 'user@example.com' }), 400);
+  await rejectsStatus(f.service.deleteSelf('user', { confirm: true, confirmationEmail: 'admin@example.com' }), 400);
+  await rejectsStatus(f.service.deleteSelf('user', { confirm: true, confirmationEmail: 'user@example.com', uid: 'admin' }), 400);
+  assert.equal(f.records.has('user'), true);
+});
+test('self deletion removes Auth and only asks the adapter to erase the authenticated user', async () => {
+  const f = fixture(); const erased = [];
+  f.deps.accountData.erase = async uid => { assert.equal(f.profiles.get(uid).status, 'deleting'); erased.push(uid); };
+  assert.equal((await f.service.deleteSelf('user', { confirm: true, confirmationEmail: ' USER@example.com ' })).deleted, true);
+  assert.deepEqual(erased, ['user']); assert.equal(f.records.has('user'), false); assert.equal(f.records.has('admin'), true);
+  const tombstone = f.profiles.get('user');
+  assert.deepEqual(Object.keys(tombstone).sort(), ['purgeAfter', 'status', 'uid']);
+  assert.equal(tombstone.status, 'deleted');
+  assert.equal(tombstone.purgeAfter, f.deps.now() + 86400000);
+});
+test('unverified identities and administrators can delete their own account', async () => {
+  const f = fixture();
+  assert.equal((await f.service.deleteSelf('unverified', { confirm: true, confirmationEmail: 'admin@example.com' })).deleted, true);
+  assert.equal(f.records.has('admin'), false); assert.equal(await f.deps.admins.has('admin'), false);
+  assert.equal(f.records.has('other-admin'), true);
+});
+test('failed erasure persists a blocked request and maintenance safely retries it', async () => {
+  const f = fixture(); let unavailable = true;
+  f.deps.accountData.erase = async () => { if (unavailable) throw Error('offline'); };
+  const result = await f.service.deleteSelf('user', { confirm: true, confirmationEmail: 'user@example.com' });
+  assert.equal(result.deletionPending, true); assert.equal(f.profiles.get('user').status, 'deleting');
+  await rejectsStatus(f.service.syncSelf('user'), 403);
+  unavailable = false; await f.service.maintainDeletions();
+  assert.equal(f.records.has('user'), false); assert.equal(f.profiles.get('user').status, 'deleted');
+});
+test('a failed Auth deletion can be retried after partial Firestore cleanup', async () => {
+  const f = fixture(); const original = f.deps.auth.deleteUser;
+  f.deps.auth.deleteUser = async () => { throw Error('Auth unavailable'); };
+  assert.equal((await f.service.deleteSelf('user', { confirm: true, confirmationEmail: 'user@example.com' })).deletionPending, true);
+  f.deps.auth.deleteUser = original; await f.service.maintainDeletions();
+  assert.equal(f.records.has('user'), false); assert.equal(f.profiles.get('user').status, 'deleted');
+});
+test('retry tolerates an already deleted Auth account and expired security barriers are removed', async () => {
+  const f = fixture(); f.profiles.set('user', { status: 'deleting' }); f.records.delete('user');
+  f.deps.auth.deleteUser = async () => { throw Object.assign(Error('missing'), { code: 'auth/user-not-found' }); };
+  f.profiles.set('expired', { status: 'deleted', purgeAfter: f.deps.now() - 1 });
+  await f.service.maintainDeletions();
+  assert.equal(f.profiles.get('user').status, 'deleted'); assert.equal(f.profiles.has('expired'), false);
+});
+test('administrative edits cannot reactivate an account pending permanent deletion', async () => {
+  const f = fixture(); f.profiles.set('user', { status: 'deleting' });
+  await rejectsStatus(f.service.setDisabled('admin', 'user', { disabled: false }), 409);
+  await rejectsStatus(f.service.updateUser('admin', 'user', { name: 'Yeni İsim', email: 'new@example.com' }), 409);
+});
+test('privacy and deletion resources are public, framed safely, and deletion rejects foreign origins', async t => {
+  const f = fixture(); const server = createHttpServer(f.service);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  for (const path of ['/', '/privacy', '/delete-account']) {
+    const response = await fetch(base + path); assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), /text\/html/);
+    assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+    assert.match(await response.text(), /Pusula/);
+  }
+  const foreign = await fetch(base + '/v1/me/delete', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json', Authorization: 'Bearer user' }, body: JSON.stringify({ confirm: true, confirmationEmail: 'user@example.com' }) });
+  assert.equal(foreign.status, 403); assert.equal(f.records.has('user'), true);
+  const own = await fetch(base + '/v1/me/delete', { method: 'POST', headers: { Origin: 'https://pusula-hesap-servisi.onrender.com', 'Content-Type': 'application/json', Authorization: 'Bearer user' }, body: JSON.stringify({ confirm: true, confirmationEmail: 'user@example.com' }) });
+  assert.equal(own.status, 200); assert.equal((await own.json()).deleted, true);
 });

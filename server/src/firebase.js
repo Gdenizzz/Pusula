@@ -1,12 +1,13 @@
+import { accountDataStore } from './account-data.js';
 import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
-export function firebaseDependencies() {
-  const app = initializeApp({ credential: applicationDefault(), projectId: process.env.GCLOUD_PROJECT || 'pusula-7d675' });
+export function firebaseDependencies(app = initializeApp({ credential: applicationDefault(), projectId: process.env.GCLOUD_PROJECT || 'pusula-7d675' })) {
   const db = getFirestore(app);
   return {
     auth: getAuth(app),
+    accountData: accountDataStore(db),
     profiles: {
       async get(uid) { return (await db.doc(`users/${uid}`).get()).data(); },
       async merge(uid, value) { await db.doc(`users/${uid}`).set({ ...value, updatedAt: FieldValue.serverTimestamp() }, { merge: true }); },

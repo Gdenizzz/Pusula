@@ -1,0 +1,21 @@
+# Veri Güvenliği beyan hazırlığı
+
+Makine tarafından okunabilir yanıtlar `veri-guvenligi.json` dosyasındadır. Bunlar mevcut 1.0.2 kodunun davranışı için hazırlanmıştır; Play Console'a gönderilmemiştir. SDK veya veri davranışı değişirse beyan da değiştirilir. Formun güncel etiketleri hesap sahibi tarafından eşleştirilir.
+
+| Veri | Toplanır | Paylaşılır | Kullanım |
+| --- | --- | --- | --- |
+| Ad-soyad, e-posta, Firebase kullanıcı kimliği | Evet, hesap için gerekli | Hayır; adına işleyen hizmet sağlayıcı istisnası | Hesap yönetimi, uygulama işlevi, güvenlik |
+| Sipariş kalemleri ve geçmişi | Evet, kullanıcı sipariş oluşturursa | Hayır | Sipariş takibi |
+| Yönetici eylem kayıtları | Evet, yönetici eylem yaparsa | Hayır | İşlev ve güvenlik |
+| Teknik IP / bağlantı kimlikleri | Evet | Evet, ihtiyatlı teknik bağlantı beyanı | Firebase güvenliği ve harita/hava/görsel istekleri |
+
+Kullanıcıya ait kesin/ yaklaşık konum Pusula tarafından alınmaz veya IP'den türetilmez. Hava isteğindeki enlem/boylam kamp alanınındır. Kart/banka verisi, cihaz fotoğrafı, rehber ve mikrofon alınmaz. Reklam/Analytics/Crashlytics SDK'sı yoktur. Firebase Authentication güvenlik için IP ve SDK istemci bilgileri işler; bu yüzden “hiç veri toplamıyor” yanıtı verilmez.
+
+Aktarım şifrelemesi: release hesap/veri uçları HTTPS kullanır. Hesap açma yöntemi: e-posta ve şifre. Hesap silme hem uygulamada hem web kaynağında bulunur. 24 saatlik erişim engeli kimlik/durum kaydı ve 30 günlük özel geliştirme yedeği saklama sınırı gizlilik sayfasında açıklanır. Sonradan kullanıcı tarafından kaydedilen PDF'ler ve başka cihazların yerel tercihleri uzaktan temizlenemez.
+
+İşlenen teknik veri için ihtiyatlı paylaşım yanıtı hazırlanmıştır. Platformun hizmet sağlayıcı istisnaları ve güncel SDK davranışı gerçek gönderimde tekrar doğrulanır; bu dosya otomatik olarak Google tarafından onaylandığı anlamına gelmez.
+
+Kaynaklar:
+- https://firebase.google.com/docs/android/play-data-disclosure
+- https://support.google.com/googleplay/android-developer/answer/10787469
+- https://support.google.com/googleplay/android-developer/answer/13327111

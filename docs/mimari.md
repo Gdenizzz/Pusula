@@ -31,3 +31,7 @@ Hesap değiştiğinde önceki kullanıcının yerel verileri yeni ekranda göste
 CustomerViewModel testleri hesap ayrımı, çıkış, misafir erişimi, stok sınırı, doğrulanmamış katalog, geciken sipariş yanıtı, eski favori anahtarları ve tema kalıcılığını kapsar. Android yaşam döngüsü testi Activity yeniden yaratıldığında ViewModel kimliğinin ve temasının korunduğunu kontrol eder.
 
 Kaynak: [Android mimari önerileri](https://developer.android.com/topic/architecture/recommendations).
+
+## Kalıcı hesap silme
+
+Arayüzdeki açık onay/yeniden şifre doğrulaması `AuthController.deleteAccount` üzerinden `POST /v1/me/delete` çağırır. Sunucuda `service.js` kimlik, güncel giriş ve sahiplik kontrollerini; `account-data.js` yalnızca bu UID ile ilişkili Firestore kayıtlarını temizlemeyi yürütür. Kısmi hatada silme isteği `deleting` durumuyla kalıcıdır ve eski veri erişimi kapanır. Mevcut sunucu bakım görevi işlemi yeniden dener. `public-pages.js` HTTP sunum katmanıdır; gizlilik ve uygulama dışı silme akışı için yeni bir sunucu kurulmamıştır. Web şifresi doğrudan Firebase'e gönderilir; Pusula sunucusu yalnızca kısa ömürlü belirteci alır.

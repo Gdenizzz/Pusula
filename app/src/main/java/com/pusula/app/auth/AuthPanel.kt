@@ -1,5 +1,7 @@
 package com.pusula.app.auth
 
+import com.pusula.app.ui.legal.LegalLinks
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -85,6 +87,7 @@ internal fun AuthPanelContent(
             }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             message?.let { Text(it, color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
+            LegalLinks()
         }
     }
 }

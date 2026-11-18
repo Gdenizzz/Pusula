@@ -1,5 +1,7 @@
 package com.pusula.app.auth
 
+import com.pusula.app.ui.legal.LegalLinks
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,6 +20,7 @@ internal fun AccountAccessPanel(controller: AuthController) {
             })
             if (controller.checkingAccess) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (!controller.suspended) OutlinedButton(onClick = controller::retryAccess, modifier = Modifier.fillMaxWidth()) { Text("Yeniden kontrol et") }
+            LegalLinks()
             Button(onClick = controller::signOut, enabled = !controller.busy, modifier = Modifier.fillMaxWidth()) { Text("Giriş ekranına dön") }
         }
     }

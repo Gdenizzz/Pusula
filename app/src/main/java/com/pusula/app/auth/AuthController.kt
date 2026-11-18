@@ -58,7 +58,7 @@ class AuthController {
                             checkingAccess = false
                             accessError = "Hesap durumu doğrulanamadı. Bağlantıyı ve güncel Firestore kurallarını kontrol et."
                         } else if (document != null) {
-                            suspended = document.getString("status") in listOf("disabled", "deleted")
+                            suspended = document.getString("status") in listOf("disabled", "deleted", "deleting")
                             if (!document.metadata.isFromCache) { checkingAccess = false; accessError = null }
                             document.getString("name")?.takeIf { it.isNotBlank() }?.let { name -> account = account?.copy(name = name) }
                         }
@@ -115,6 +115,24 @@ class AuthController {
                 user.getIdToken(true).awaitResult()
                 AccountApi.request("POST", "/v1/me/deactivate", JSONObject().put("confirm", true), user)
                 busy = false; auth.signOut(); refresh(); clearMessage()
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { fail(e) }
+        }
+    }
+    fun deleteAccount(password: String, confirmationEmail: String, onDeleted: () -> Unit) {
+        if (!begin()) return
+        val user = auth.currentUser
+        if (user == null) { invalid("Önce giriş yapmalısın."); return }
+        if (password.isBlank() || !confirmationEmail.trim().equals(user.email, true)) { invalid("Mevcut şifreni ve kendi e-posta adresini tekrar gir."); return }
+        scope.launch {
+            try {
+                user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).awaitResult()
+                user.getIdToken(true).awaitResult()
+                val result = AccountApi.request("POST", "/v1/me/delete", JSONObject().put("confirm", true).put("confirmationEmail", confirmationEmail.trim()), user)
+                check(result.optBoolean("deleted") || result.optBoolean("deletionPending")) { "Silme sonucu doğrulanamadı. Yeniden kontrol et." }
+                onDeleted()
+                busy = false; auth.signOut(); refresh()
+                isError = false; message = result.optString("message", "Hesap silme isteğin alındı.")
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) { fail(e) }
         }

@@ -6,6 +6,10 @@ Kamp malzemeleri alışverişi, kamp alanı keşfi ve kamp konumuna göre hava t
 
 Compose arayüzü, ViewModel durum yönetimi ve repository/veri erişimi ayrılmıştır. Sepet/favoriler için `CustomerViewModel`, oturum abonelikleri için `SessionViewModel` kullanılır. Mevcut controller sınıflarının bir kısmı korunmuştur. Katmanlar, sorumluluklar ve sınırlar: [Mimari açıklaması](docs/mimari.md).
 
+## Google Play hazırlığı
+
+İmzalı paket, mağaza metni, 512×512 simge, 1024×500 tanıtım grafiği, ayrı test emülatörü görselleri, Veri Güvenliği ve uygulama içeriği hazırlıkları [docs/play-store](docs/play-store/README.md) altındadır. Gizlilik ve hesap silme sayfaları mevcut hesap servisindedir. Uygulama içinde kalıcı silme, pasifleştirmeden ayrı bir işlem olarak sunulur. Google Play’e gönderim/yayın yapılmamıştır.
+
 ## Özellikler
 
 - Firebase Authentication ile kayıt, giriş, e-posta doğrulama, ayrı şifre sıfırlama, ad/e-posta güncelleme ve hesap pasifleştirme.
@@ -42,7 +46,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Sürüm **1.0.1**, `versionCode=2`. APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Sürüm **1.0.2**, `versionCode=2`. APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Release ile debug sertifikaları farklıdır; birbirlerinin üzerine doğrudan güncelleme olarak kurulmazlar. Mevcut kullanıcı verilerini silmek yerine ayrı test cihazı / emülatörü kullanın. Teslim hazırlığında kullanılan emülatör ayrı bir geçici kullanıcı veri dosyasıyla başlatılmıştır.
 

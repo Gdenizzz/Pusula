@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-17T19:36:16.144Z",
+  "capturedAt": "2026-11-18T00:36:30.984Z",
   "accounts": [
     {
       "uid": "demo-user-001",
@@ -25,6 +25,13 @@
     {
       "uid": "demo-user-004",
       "email": "demo-user-004@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-005",
+      "email": "demo-user-005@example.invalid",
       "displayName": "Örnek Kullanıcı",
       "emailVerified": false,
       "disabled": true

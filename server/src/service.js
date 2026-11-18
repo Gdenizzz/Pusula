@@ -22,13 +22,13 @@ function isoDate(value) {
 function publicUser(user, admin = false, profile = {}) {
   return {
     uid: user.uid, name: user.displayName || '', email: user.email || '',
-    emailVerified: user.emailVerified === true, disabled: user.disabled === true || ['disabled', 'deleted'].includes(profile.status),
+    emailVerified: user.emailVerified === true, disabled: user.disabled === true || ['disabled', 'deleted', 'deleting'].includes(profile.status),
     isAdmin: admin, createdAt: isoDate(user.metadata?.creationTime), lastSignInAt: isoDate(user.metadata?.lastSignInTime)
   };
 }
 
 /** All administrative SDK access lives behind this service; client role claims are ignored. */
-export function createService({ auth, profiles, admins, audit, now = Date.now }) {
+export function createService({ auth, profiles, admins, audit, accountData, now = Date.now }) {
   const locks = new Set();
   async function serial(uid, operation) {
     if (locks.has(uid)) throw new ApiError(409, 'Bu hesap için başka bir işlem sürüyor. Yenileyip tekrar dene.');
@@ -42,7 +42,7 @@ export function createService({ auth, profiles, admins, audit, now = Date.now })
     catch { throw new ApiError(401, 'Oturum geçersiz veya kapatılmış. Yeniden giriş yap.'); }
     if (!claims.email_verified) throw new ApiError(403, 'Önce e-posta adresini doğrula.');
     validUid(claims.uid);
-    if (['disabled', 'deleted'].includes((await profiles.get(claims.uid))?.status)) {
+    if (['disabled', 'deleted', 'deleting'].includes((await profiles.get(claims.uid))?.status)) {
       throw new ApiError(403, 'Hesap pasif. Yeniden açılması için yöneticiyle iletişime geç.');
     }
     return claims;
@@ -63,6 +63,7 @@ export function createService({ auth, profiles, admins, audit, now = Date.now })
     validUid(uid);
     if (uid === actorUid) throw new ApiError(409, 'Kendi hesabını Profil → Hesap ayarları bölümünden yönet.');
     if (await admins.has(uid)) throw new ApiError(409, 'Yönetici hesapları bu panelden değiştirilemez.');
+    if (['deleting', 'deleted'].includes((await profiles.get(uid))?.status)) throw new ApiError(409, 'Bu hesap siliniyor veya silinmiş.');
     return auth.getUser(uid);
   }
   async function logged(who, uid, action, operation) {
@@ -78,7 +79,15 @@ export function createService({ auth, profiles, admins, audit, now = Date.now })
       throw error;
     }
   }
+  async function completeDeletion(uid) {
+    await accountData.erase(uid);
+    try { await auth.deleteUser(uid); }
+    catch (error) { if (error.code !== 'auth/user-not-found') throw error; }
+    // Old Firestore ID tokens expire within an hour. Keep no name/email in this 24h barrier.
+    await profiles.replace(uid, { uid, status: 'deleted', purgeAfter: now() + 24 * 60 * 60 * 1000 });
+  }
   async function mirror(user) {
+    if (['deleting', 'deleted'].includes((await profiles.get(user.uid))?.status)) throw new ApiError(409, 'Hesap silme işlemi devam ediyor.');
     await profiles.merge(user.uid, {
       uid: user.uid, name: user.displayName || '', email: user.email || '', emailVerified: user.emailVerified === true,
       status: user.disabled ? 'disabled' : 'active'
@@ -103,6 +112,33 @@ export function createService({ auth, profiles, admins, audit, now = Date.now })
     return { user: publicUser(changed) };
   }
   return {
+    async deleteSelf(token, body) {
+      if (!token) throw new ApiError(401, 'Önce giriş yapmalısın.');
+      let who;
+      try { who = await auth.verifyIdToken(token, true); }
+      catch { throw new ApiError(401, 'Oturum geçersiz. Yeniden giriş yap.'); }
+      validUid(who.uid); requireRecent(who);
+      fieldsOnly(body, ['confirm', 'confirmationEmail']);
+      if (body.confirm !== true) throw new ApiError(400, 'Kalıcı silme için açık onay gerekiyor.');
+      return serial(who.uid, async () => {
+        const user = await auth.getUser(who.uid);
+        if (!user.email || typeof body.confirmationEmail !== 'string' || body.confirmationEmail.trim().toLowerCase() !== user.email.toLowerCase()) throw new ApiError(400, 'Kendi hesabının e-posta adresini tekrar yaz.');
+        if (!accountData) throw new ApiError(503, 'Hesap silme servisi yapılandırılmamış.');
+        // Persist the request and block old Firestore tokens before any irreversible work.
+        await profiles.replace(who.uid, { uid: who.uid, status: 'deleting', deletionRequestedAt: now() });
+        try { await completeDeletion(who.uid); return { deleted: true, message: 'Hesabın ve ilişkili sunucu verilerin silindi.' }; }
+        catch { return { deletionPending: true, message: 'Silme talebin alındı. Hesabın kapatıldı; sunucu silmeyi otomatik yeniden deneyecek.' }; }
+      });
+    },
+    async maintainDeletions() {
+      if (!accountData) return;
+      for (const uid of await accountData.pending()) {
+        if (locks.has(uid)) continue;
+        try { await serial(uid, () => completeDeletion(validUid(uid))); }
+        catch { /* Durable request stays blocked and is retried on the next sweep. */ }
+      }
+      await accountData.purgeExpired(now());
+    },
     async listUsers(token, pageToken) {
       await adminActor(token);
       if (pageToken && (typeof pageToken !== 'string' || pageToken.length > 2048)) throw new ApiError(400, 'Geçersiz sayfa.');

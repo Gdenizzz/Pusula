@@ -1,0 +1,105 @@
+{
+  "app": "Pusula",
+  "packageName": "com.pusula.app",
+  "releaseVersion": "1.0.2",
+  "preparedAt": "2026-11-18",
+  "privacyPolicyUrl": "https://pusula-hesap-servisi.onrender.com/privacy",
+  "accountDeletionUrl": "https://pusula-hesap-servisi.onrender.com/delete-account",
+  "collectsOrSharesData": true,
+  "encryptedInTransit": true,
+  "accountCreation": [
+    "email_password"
+  ],
+  "deletionAvailableInApp": true,
+  "deletionAvailableOnWeb": true,
+  "dataTypes": [
+    {
+      "category": "Personal info",
+      "type": "Name",
+      "collected": true,
+      "shared": false,
+      "required": true,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality",
+        "Account management"
+      ]
+    },
+    {
+      "category": "Personal info",
+      "type": "Email address",
+      "collected": true,
+      "shared": false,
+      "required": true,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality",
+        "Account management",
+        "Fraud prevention, security and compliance"
+      ]
+    },
+    {
+      "category": "Personal info",
+      "type": "User IDs",
+      "collected": true,
+      "shared": false,
+      "required": true,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality",
+        "Account management",
+        "Fraud prevention, security and compliance"
+      ]
+    },
+    {
+      "category": "Financial info",
+      "type": "Purchase history",
+      "collected": true,
+      "shared": false,
+      "required": false,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality"
+      ]
+    },
+    {
+      "category": "App activity",
+      "type": "App interactions",
+      "collected": true,
+      "shared": false,
+      "required": false,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality",
+        "Fraud prevention, security and compliance"
+      ],
+      "note": "Yönetici eylemleri denetim kaydı; tüm kullanıcı tıklamaları için analiz SDK’sı yok."
+    },
+    {
+      "category": "Device or other IDs",
+      "type": "Device or other IDs",
+      "collected": true,
+      "shared": true,
+      "required": true,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality",
+        "Fraud prevention, security and compliance"
+      ],
+      "note": "Firebase Auth teknik IP bilgisi; harita/hava/görsel sağlayıcılarına ağ isteğinde görünen IP için ihtiyatlı paylaşım beyanı. Reklam kimliği kullanılmaz."
+    }
+  ],
+  "notCollectedByApp": [
+    "Precise location",
+    "Approximate location inferred by Pusula",
+    "Payment card or bank data",
+    "Contacts",
+    "Photos or videos from the device",
+    "Audio",
+    "Health data",
+    "SMS",
+    "Browsing history"
+  ],
+  "serviceProviderNote": "Firebase ve Render adına işleme paylaşım istisnası kapsamında değerlendirilir; dış harita/hava/görsel sunucularına giden teknik bağlantı verileri ayrıca açıklanır.",
+  "status": "Prepared from source and SDK documentation; not submitted to Play Console; final form labels must be mapped by the account owner."
+}
