@@ -56,12 +56,14 @@ Mevcut tek Node.js / Render servisi hesap yönetimi ve kamp verisi içindir. Yen
 
 [firebase/export](firebase/export) gerçek veriden üretilmiş anonimleştirilmiş, tür bilgili JSON dışa aktarımını içerir. Format ve geri yükleme adımları [yedek açıklamasında](firebase/export/README.md) bulunur. Tam özel kopya `server/.local/backups/` altındadır ve Git / teslim ZIP'ine dahil edilmez. Kopyalar hizmet hesabı anahtarı, kullanıcı parolası, parola özeti veya oturum belirteci içermez.
 
-## Kontroller — 17 Kasım 2026
+## Kontroller — 18 Kasım 2026
 
-- 47 Android birim testi.
-- 28 Node.js sunucu / yedek kodu testi.
+Kalıcı hesap silme için ayrıca Firestore toplu temizlik ve gerçek Auth emülatörü → HTTP akışını kapsayan iki entegrasyon testi geçti. Mağaza görselleri için ayrı dışa aktarım testi de başarılıdır.
+
+- 55 Android birim testi.
+- 39 Node.js sunucu / yedek / web silme kodu testi.
 - 10 Firestore güvenlik kuralı testi ve 1 gerçek JSON geri yükleme testi; yalnızca yerel `demo-*` emülatör projelerinde.
-- 15 Android cihaz testi; kamp ve hava durumu canlı API istekleri dahil.
+- 17 Android cihaz testi; kamp ve hava durumu canlı API istekleri dahil.
 - İmzalı APK kurulumu / açılışı, APK ve AAB imzaları, Android lint ve 64-bit yerel kütüphanelerin 16 KB hizalaması kontrol edildi.
 
 ```powershell
