@@ -31,3 +31,11 @@ Sunucu her açılışta dosya boyutunu ve SHA-256 özetini doğrular; yalnızca 
 `AppUpdateRepository → AppUpdateViewModel → AppUpdatePrompt / AppUpdateStatus`. Arayüz ağ işlemi yapmaz; repository IO iş parçacığında zaman aşımı ve yanıt boyutu sınırıyla çalışır. ViewModel Activity yaşam döngüsü boyunca durumu korur. Sürüm, hedef Android, paket adı, imza ve güvenilir bağlantı kontrolleri saf işlevlerle test edilir. Hesap kimliği veya parola güncelleme kontrolüne gönderilmez.
 
 Kaynaklar: [Android uygulama güncellemeleri](https://developer.android.com/google/play/app-updates), [Google Play dış güncelleme kuralı](https://support.google.com/googleplay/android-developer/answer/16559646).
+
+## Doğrulama — 23 Kasım 2026
+
+64 Android birim testi, 47 Node.js testi ve yalnızca ayrı test emülatöründe 22 Android cihaz testi geçti. Son grupta profil düğmesinden canlı sürüm kontrolü, ağ hatasında yeniden deneme ve güncelleme uyarısını kapatıp tekrar açma kontrol edildi. Gerçek 1.0.2 APK kaldırılmadan 1.0.3 üzerine kuruldu; test sepeti, favoriler ve tema korundu. Kişisel telefon veya bilgisayar ekranına erişilmedi.
+
+Mevcut Render servisinden APK'nın tamamı indirilip SHA-256 ve boyutuyla karşılaştırıldı; kısmi indirme ve eski dosyadan kalan parçayı yeniden başlatma kontrolleri geçti. İmza ve 16 KB ZIP hizalaması doğrulandı. Release AAB'nin DEX dosyalarında dış güncelleme repository/URL kodunun bulunmadığı ve iki dağıtımda da paket kurma izni istenmediği kontrol edildi.
+
+Bu özellik 1.0.3 APK'nın bir defa kurulmasını gerektirir. 1.0.3 güncel olduğu sürece yeni sürüm uyarısı çıkmaz. Sonraki APK'lar daha yüksek sürüm koduyla hazırlanıp mevcut sunucuda yayımlandığında uyarı görünür. 18 Kasım tarihli rapor ve teslim ZIP'i bu ek özelliğin öncesine aittir; bu adımda raporun onaylanmış düzeni değiştirilmedi.

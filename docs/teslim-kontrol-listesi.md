@@ -9,10 +9,10 @@ Kaynak: hocanın `mobil_uyg_gel_proje_isterleri.pdf` dosyası ve 17 Kasım 2026 
 - [x] En az yedi ekran; ortak açık / koyu tema ve 22 tasarım örneğinin açık/koyu önizlemeleri.
 - [x] Keşfet ekranında tek kamp kaynağı OpenStreetMap / Overpass; kamp detayında ikinci API Open-Meteo.
 - [x] Pusula uygulama simgesi; uyarlanabilir ve tek renkli Android kaynakları.
-- [x] Minimum API 26, compile / target API 36; sürüm 1.0.2, versionCode 4.
+- [x] Minimum API 26, compile / target API 36; sürüm 1.0.3, versionCode 5.
 - [x] İmzalı release APK ve AAB oluşturuldu. APK ayrı kullanıcı veri dosyalı test emülatörüne kurulup açıldı; sertifika ve imza kontrolleri başarılı.
 - [x] Android lint hata vermedi. APK'nın ZIP hizalaması ve 64-bit yerel kütüphanelerinin 16 KB LOAD hizalaması doğrulandı.
-- [x] 55 Android birim, 39 Node.js, 10 Firestore kuralı, 1 dışa aktarım geri yükleme ve 17 Android cihaz testi başarılı. Son iki grupta canlı veritabanı değiştirilmedi; kamp / hava testlerinde yalnızca canlı okuma yapıldı.
+- [x] 23 Kasım: 64 Android birim, 47 Node.js ve 22 Android cihaz testi başarılı; ayrıca imzalı 1.0.2 → 1.0.3 yükseltmesinde yerel veriler korundu. Kamp / hava / güncelleme API testleri yalnızca canlı okumadır. Değişmeyen Firestore kuralı (10), JSON geri yükleme (1) ve hesap silme entegrasyon (2) kontrolleri 18 Kasım doğrulamasıdır.
 - [x] 29 Firestore belgesi dışa aktarıldı: 21 ürün, 2 sipariş, 3 profil, 2 rol belgesi ve 1 denetim kaydı. Authentication'da 5 hesabın sınırlı metadatası ayrıca saklandı.
 - [x] Tam özel yedek `server/.local/backups/2026-11-18/` altında; Git dışında. Paylaşım yedeğinde hesap UID'leri ve kişisel alanlar anonimleştirildi. Kullanıcı parolaları / parola özetleri ve özel anahtarlar dışa aktarılmadı.
 - [x] Paylaşım JSON'u yerel `demo-pusula-restore` projesine geri yüklendi; tüm belge alanları / türleri özgün dışa aktarımla karşılaştırıldı.
@@ -36,3 +36,5 @@ GitHub'da kaynak kodu, anonimleştirilmiş yedek ve rapor tutulur. İmzalama ana
 Sipariş e-postası / SMS, uygulama kapalıyken telefon bildirimi, galeriden görsel yükleme ve GPS ile yakın alan arama PDF'de zorunlu değildir. Kayıt doğrulama / parola sıfırlama e-postaları ve uygulama içi yönetici bildirimleri mevcuttur. Sipariş PDF'si resmî fatura veya ödeme belgesi değildir.
 
 Mağaza yayını yapılmadı. API hedefi, imzalı paket ve 16 KB teknik kontrolleri hazırlandı; gerçek Google Play yayını ayrı hesap / mağaza bilgileri ve son politika kontrolü gerektirir.
+
+23 Kasım eki: APK güncelleme kontrolü `direct` sürümünde tamamlandı; mağaza AAB dosyası ayrı tutuldu. Yeni APK indirme sayfası: https://pusula-hesap-servisi.onrender.com/download. Mevcut 18 Kasım raporu ve teslim ZIP'i güncelleme özelliğinden önce hazırlanmıştır; son teslimde yeni sürümle eşleştirilmelidir.

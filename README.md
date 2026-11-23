@@ -50,7 +50,9 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Sürüm **1.0.3**, `versionCode=2`. APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Sürüm **1.0.3**, `versionCode=5`. Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+
+Telefon için güncelleme özellikli imzalı APK, `tools/Prepare-DirectUpdate.ps1` ile `direct` derlemesinden hazırlanır. [İndir](https://pusula-hesap-servisi.onrender.com/download). Mağaza AAB dosyasında dış güncelleme kodu bulunmaz.
 
 Release ile debug sertifikaları farklıdır; birbirlerinin üzerine doğrudan güncelleme olarak kurulmazlar. Mevcut kullanıcı verilerini silmek yerine ayrı test cihazı / emülatörü kullanın. Teslim hazırlığında kullanılan emülatör ayrı bir geçici kullanıcı veri dosyasıyla başlatılmıştır.
 
@@ -60,14 +62,14 @@ Mevcut tek Node.js / Render servisi hesap yönetimi ve kamp verisi içindir. Yen
 
 [firebase/export](firebase/export) gerçek veriden üretilmiş anonimleştirilmiş, tür bilgili JSON dışa aktarımını içerir. Format ve geri yükleme adımları [yedek açıklamasında](firebase/export/README.md) bulunur. Tam özel kopya `server/.local/backups/` altındadır ve Git / teslim ZIP'ine dahil edilmez. Kopyalar hizmet hesabı anahtarı, kullanıcı parolası, parola özeti veya oturum belirteci içermez.
 
-## Kontroller — 18 Kasım 2026
+## Kontroller — 23 Kasım 2026
 
 Kalıcı hesap silme için ayrıca Firestore toplu temizlik ve gerçek Auth emülatörü → HTTP akışını kapsayan iki entegrasyon testi geçti. Mağaza görselleri için ayrı dışa aktarım testi de başarılıdır.
 
-- 55 Android birim testi.
-- 39 Node.js sunucu / yedek / web silme kodu testi.
-- 10 Firestore güvenlik kuralı testi ve 1 gerçek JSON geri yükleme testi; yalnızca yerel `demo-*` emülatör projelerinde.
-- 17 Android cihaz testi; kamp ve hava durumu canlı API istekleri dahil.
+- 64 Android birim testi.
+- 47 Node.js sunucu / yedek / web silme / APK dağıtım testi.
+- 10 Firestore güvenlik kuralı testi ve 1 gerçek JSON geri yükleme testi; yalnızca yerel `demo-*` emülatör projelerinde, 18 Kasım doğrulaması. Bu güncellemede Firestore kuralları değişmedi.
+- 22 Android cihaz testi; kamp, hava durumu ve sürüm kontrolü canlı API istekleri dahil. Ayrıca 1.0.2 → 1.0.3 imzalı kurulum yükseltmesinde sepet, favoriler ve tema korundu.
 - İmzalı APK kurulumu / açılışı, APK ve AAB imzaları, Android lint ve 64-bit yerel kütüphanelerin 16 KB hizalaması kontrol edildi.
 
 ```powershell
