@@ -20,7 +20,7 @@ function mapped(error) {
   if (error.code === 'auth/invalid-page-token') return new ApiError(400, 'Sayfa süresi doldu. Listeyi yenile.');
   return new ApiError(503, 'İşlem tamamlanamadı. Sunucu bağlantısını kontrol edip listeyi yenile.');
 }
-export function createHttpServer(service, camps) {
+export function createHttpServer(service, camps, updates = null) {
   const server = createServer(async (req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
@@ -28,6 +28,10 @@ export function createHttpServer(service, camps) {
     try {
       const url = new URL(req.url, 'http://localhost');
       if (servePublicPage(req, res, url.pathname)) return;
+      if (['/v1/app-update', '/download', '/downloads/pusula.apk'].includes(url.pathname)) {
+        if (!updates) throw new ApiError(503, 'Güncelleme dosyası henüz hazır değil.');
+        updates.handle(req, res, url.pathname); return;
+      }
       if (req.headers.origin && !(req.method === 'POST' && url.pathname === '/v1/me/delete' && allowedDeletionOrigin(req.headers.origin))) throw new ApiError(403, 'Tarayıcı isteği kabul edilmiyor.');
       const token = /^Bearer (\S+)$/u.exec(req.headers.authorization || '')?.[1];
       let result;

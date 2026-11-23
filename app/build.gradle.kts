@@ -16,12 +16,13 @@ val releaseSigningReady = listOf("storeFile", "storePassword", "keyAlias", "keyP
 android {
     namespace = "com.pusula.app"
     compileSdk = 36
+    testBuildType = providers.gradleProperty("PUSULA_TEST_BUILD_TYPE").orElse("debug").get()
     defaultConfig {
         applicationId = "com.pusula.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.2"
+        versionCode = 5
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -44,6 +45,15 @@ android {
             buildConfigField("String", "ACCOUNT_API_URL", "\"$accountApiUrl\"")
             if (releaseSigningReady) signingConfig = signingConfigs.getByName("release")
         }
+        create("direct") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+        }
+    }
+    sourceSets {
+        getByName("debug").java.srcDir("src/directUpdates/java")
+        getByName("direct").java.srcDir("src/directUpdates/java")
+        getByName("direct").manifest.srcFile("src/release/AndroidManifest.xml")
     }
 }
 dependencies {
@@ -64,7 +74,7 @@ dependencies {
 }
 
 // Never silently deliver an unsigned build or a release pointed at a local emulator URL.
-tasks.matching { it.name in setOf("assembleRelease", "bundleRelease") }.configureEach {
+tasks.matching { it.name in setOf("assembleRelease", "bundleRelease", "assembleDirect") }.configureEach {
     doFirst {
         check(releaseSigningReady) { "Run tools/Setup-ReleaseSigning.ps1 first. Signing files stay outside Git." }
         check(accountApiUrl.startsWith("https://")) { "Set PUSULA_ACCOUNT_API_URL to the existing HTTPS service for release builds." }

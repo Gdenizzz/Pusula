@@ -35,3 +35,7 @@ Kaynak: [Android mimari önerileri](https://developer.android.com/topic/architec
 ## Kalıcı hesap silme
 
 Arayüzdeki açık onay/yeniden şifre doğrulaması `AuthController.deleteAccount` üzerinden `POST /v1/me/delete` çağırır. Sunucuda `service.js` kimlik, güncel giriş ve sahiplik kontrollerini; `account-data.js` yalnızca bu UID ile ilişkili Firestore kayıtlarını temizlemeyi yürütür. Kısmi hatada silme isteği `deleting` durumuyla kalıcıdır ve eski veri erişimi kapanır. Mevcut sunucu bakım görevi işlemi yeniden dener. `public-pages.js` HTTP sunum katmanıdır; gizlilik ve uygulama dışı silme akışı için yeni bir sunucu kurulmamıştır. Web şifresi doğrudan Firebase'e gönderilir; Pusula sunucusu yalnızca kısa ömürlü belirteci alır.
+
+## Dağıtım kanalı ve güncelleme
+
+`src/directUpdates` yalnızca direct/debug derlemelerindedir; repository ve ViewModel ile sürüm kontrolü yapar. `src/release` mağaza sürümü için aynı arayüz bağlantı noktasının ağ/indirme içermeyen uygulamasını sağlar. Bu ayrım çalışma zamanı bayrağı yerine derleme kaynaklarıyla yapılır. HTTP dağıtımı `server/src/updates.js` içindedir; APK dosyası hash/boyut doğrulamasından sonra sunulur. Ayrıntılar `docs/guncellemeler.md` içindedir.

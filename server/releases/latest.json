@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "packageName": "com.pusula.app",
+  "versionCode": 5,
+  "versionName": "1.0.3",
+  "minSdk": 26,
+  "downloadUrl": "https://pusula-hesap-servisi.onrender.com/downloads/pusula.apk",
+  "sha256": "788fa0ac662504ad7b03d9f04449ec69ba0944bbc95577533d79ae34361a07bb",
+  "signingCertificateSha256": "df7109d63095e407f0f6888d1c9b6d73abe7ae93a055824cf4ef15496c8331d5",
+  "sizeBytes": 11920906,
+  "releaseNotes": [
+    "Uygulama içinden güncelleme kontrolü eklendi.",
+    "Profilde güncel sürüm ve indirme seçeneği gösteriliyor."
+  ],
+  "publishedAt": "2026-11-23T13:47:24.4868608Z",
+  "androidSourceTreeSha256": "5a1c6067c7f2a7a30867b768d67e866563303cbb80411d3a2bb61adc0712cf99"
+}

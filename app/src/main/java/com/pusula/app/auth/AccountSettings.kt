@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.pusula.app.data.LocalPreferences
+import com.pusula.app.updates.AppUpdateStatus
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
     AccountSummary(account, isAdmin, controller.busy,
         onSettings = { controller.clearMessage(); settings = true },
         onSignOut = { controller.clearMessage(); confirmation = "logout" })
+    AppUpdateStatus()
     if (settings && confirmation == null) AlertDialog(
         onDismissRequest = { if (!controller.busy) { settings = false; name = account.name } },
         title = { Text("Hesap ayarları") },

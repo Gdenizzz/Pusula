@@ -4,7 +4,7 @@ Amaç: ders isterindeki “Google Play Store'a yüklemeye hazır hale getirmek�
 
 ## Hazır içerik
 
-- İmzalı 1.0.2 APK/AAB; API 36 hedefi; 16 KB teknik hizalama ve lint kontrolleri.
+- İmzalı 1.0.3 APK/AAB; API 36 hedefi; 16 KB teknik hizalama ve lint kontrolleri.
 - `magaza-metni-tr.md`: ad, kısa/tam Türkçe açıklama ve kategori.
 - `veri-guvenligi.json` ve `.md`: veri türü/amaç/şifreleme/silme yanıt hazırlığı.
 - `uygulama-icerigi.md`: reklam, erişim, hedef kitle, IARC ve izin açıklamaları.
@@ -19,3 +19,5 @@ Amaç: ders isterindeki “Google Play Store'a yüklemeye hazır hale getirmek�
 Bu klasör teknik ve içerik hazırlığıdır; Google tarafından verilmiş kabul/uygunluk sertifikası değildir. Gerçek yayında Play Console'un güncel form soruları, uygulama kimliğinin kullanılabilirliği, geliştirici kimliği ve inceleme sonucu hesap sahibi tarafından tamamlanır. Mevcut API kaynaklarının eğitim amaçlı kullanım şartları korunur. Ücretli ticari modele geçilirse ödeme ve sağlayıcı lisansları yeniden değerlendirilir.
 
 Kaynaklar: [Dağıtım](https://developer.android.com/studio/publish), [Görsel kuralları](https://support.google.com/googleplay/android-developer/answer/9866151), [Veri Güvenliği](https://support.google.com/googleplay/android-developer/answer/10787469), [Hesap silme](https://support.google.com/googleplay/android-developer/answer/13327111).
+
+Mağaza paketi `release` derlemesinden oluşturulur. Play Store dışında APK güncellemesi sunan `direct` derlemesi ayrı tutulur; dış sürüm kontrolü/indirme kodu release AAB içinde bulunmaz.

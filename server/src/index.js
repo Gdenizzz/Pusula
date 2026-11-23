@@ -1,3 +1,4 @@
+import { loadUpdateDistribution } from './updates.js';
 import { readFile } from 'node:fs/promises';
 import { createCampFeed } from './camps.js';
 import { createService } from './service.js';
@@ -12,7 +13,11 @@ const dependencies = firebaseDependencies();
 await dependencies.auth.listUsers(1);
 const seed = JSON.parse(await readFile(new URL('../data/camps-cache.json', import.meta.url), 'utf8'));
 const service = createService(dependencies);
-const server = createHttpServer(service, createCampFeed({ seed }));
+const updates = await loadUpdateDistribution().catch(() => {
+  console.warn('Güncelleme dosyası doğrulanamadı; diğer servisler çalışmaya devam ediyor.');
+  return null;
+});
+const server = createHttpServer(service, createCampFeed({ seed }), updates);
 const maintenance = setInterval(() => service.maintainDeletions().catch(() => console.warn("Hesap silme bakımı yeniden denenecek.")), 60 * 60 * 1000);
 maintenance.unref();
 void service.maintainDeletions().catch(() => console.warn("Hesap silme bakımı yeniden denenecek."));

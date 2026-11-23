@@ -1,6 +1,7 @@
 package com.pusula.app
 
 import android.os.Bundle
+import com.pusula.app.updates.AppUpdatePrompt
 import com.pusula.app.ui.store.storeItems
 import com.pusula.app.ui.store.productDetailItems
 import kotlinx.coroutines.launch
@@ -122,6 +123,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
         selectedCamp = null
     }
     PusulaTheme(dark = dark) {
+        AppUpdatePrompt()
         if (authController.account == null || !authController.canUseApp) {
             Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
