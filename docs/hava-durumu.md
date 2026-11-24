@@ -49,3 +49,7 @@ Akış: DeviceLocationRepository → LocalWeatherViewModel → LocalWeatherCard;
 ### Konum özelliğinin doğrulaması — 24 Kasım 2026
 
 68 birim testi geçti. Ayrı test emülatöründe dört yeni durum yönetimi testi, yaklaşık konum izni reddi ve Android LocationManager’a enjekte edilen deneme koordinatlarından bölgesel konum alma testi başarılıdır. Kamp hava durumu için altı mevcut cihaz testi de canlı Open-Meteo isteği dahil tekrar geçti (toplam 12 hedefli cihaz testi). Konum testi gerçek kullanıcının veya telefonun konumunu almadı. Debug APK/test APK ve release Kotlin derlemeleri başarılıdır. Kaynak ve imzalı APK sürümü 1.0.4 olarak hazırlandı. Sürüm kaydıyla APK GitHub’a push edilene kadar mevcut Render indirmesi 1.0.3 olarak kalır.
+
+### 1.0.5 görünüm düzenlemesi
+
+Ana ekran kartındaki uzun açıklama ve büyük yenileme düğmesi, kısa kaynak/saat satırı ve simge düğmesiyle değiştirildi. Hava simgesi, sıcaklık, durum ve iki ayrı rüzgâr/yağış alanı gösterilir. Tüm sayılar Türkçe ondalık biçimindedir. Konum izin ve veri kullanım davranışı değişmedi.

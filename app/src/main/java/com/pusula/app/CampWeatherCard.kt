@@ -107,12 +107,12 @@ private val weatherZone = ZoneId.of("Europe/Istanbul")
     }
 }
 
-private fun weatherNumber(number: Double?): String = number?.let { String.format(weatherLocale, "%.1f", it) } ?: "—"
+internal fun weatherNumber(number: Double?): String = number?.let { String.format(weatherLocale, "%.1f", it) } ?: "—"
 @Composable private fun WeatherMetric(title: String, value: String, modifier: Modifier) {
     Column(modifier) { Text(title, style = MaterialTheme.typography.labelMedium); Text(value, style = MaterialTheme.typography.titleMedium) }
 }
 
-@Composable private fun WeatherSymbol(kind: WeatherKind, modifier: Modifier, isDay: Boolean = true) {
+@Composable internal fun WeatherSymbol(kind: WeatherKind, modifier: Modifier, isDay: Boolean = true) {
     val color = MaterialTheme.colorScheme.primary
     val sun = MaterialTheme.colorScheme.secondary
     val background = MaterialTheme.colorScheme.surfaceContainer

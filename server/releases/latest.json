@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "packageName": "com.pusula.app",
-  "versionCode": 6,
-  "versionName": "1.0.4",
+  "versionCode": 7,
+  "versionName": "1.0.5",
   "minSdk": 26,
   "downloadUrl": "https://pusula-hesap-servisi.onrender.com/downloads/pusula.apk",
-  "sha256": "382d4d8de72d5dd9850fe6456baaeaf3ca43a16d5eb0885603f78ce48ccefc8c",
+  "sha256": "e8a3be603dcf47a617ad7e61fba8a0c45a5c6d91013186a60c7ee681eb09b437",
   "signingCertificateSha256": "df7109d63095e407f0f6888d1c9b6d73abe7ae93a055824cf4ef15496c8331d5",
-  "sizeBytes": 11937390,
+  "sizeBytes": 11937990,
   "releaseNotes": [
-    "Ana ekrana bulunduğun yerin hava durumu eklendi.",
-    "Kamp alanının tahmini detay sayfasında korunuyor.",
-    "Güncelleme testlerinin kaynak klasörleri düzeltildi."
+    "Hava durumu kartı yenilendi.",
+    "Açık temada saat ve bildirim simgeleri düzeltildi.",
+    "Klavye açıldığında oluşan boşluk giderildi."
   ],
-  "publishedAt": "2026-11-24T07:51:55.9622965Z",
-  "androidSourceTreeSha256": "f0f74b31aec6e6089157572150d939ba6ea5eb55d332ffceb92069f09e62dbed"
+  "publishedAt": "2026-11-24T08:21:10.1925983Z",
+  "androidSourceTreeSha256": "e28b59c27a69cdb1f7791dcdf13b1adb71b4b0ac82575594d280ae061a14b463"
 }

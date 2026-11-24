@@ -131,7 +131,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                 topBar = { CenterAlignedTopAppBar(title = { PusulaBrand() }, navigationIcon = { if (authMode != "login") NavigationArrow { authMode = "login"; authController.clearMessage() } }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) }
             ) { padding ->
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding).imePadding(),
+                    modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
                     contentPadding = PaddingValues(20.dp),
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
@@ -185,13 +185,13 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) },
             bottomBar = {
-                PusulaNavigationBar(tab) { index ->
+                if (!keyboardIsVisible()) PusulaNavigationBar(tab) { index ->
                     showOrders = false; tab = index
                     selectedProduct = null; selectedCamp = null
                 }
             }
         ) { padding ->
-            LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item { Text(when { showOrders -> "Siparişlerim"; tab == 1 -> "Kamp rotaları"; tab == 2 -> "Favori kamp alanlarım"; tab == 3 -> "Kamp hazırlığım"; tab == 4 -> "Hesabım"; catalog.confirmed -> "Mağaza • Güncel ürünler"; else -> "Mağaza • Veriler yükleniyor" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
                 if (catalog.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 catalog.error?.let { error -> item {

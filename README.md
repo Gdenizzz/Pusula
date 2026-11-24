@@ -50,7 +50,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Kaynak sürüm **1.0.4**, `versionCode=6`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Kaynak sürüm **1.0.5**, `versionCode=7`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Telefon için güncelleme özellikli imzalı APK, `tools/Prepare-DirectUpdate.ps1` ile `direct` derlemesinden hazırlanır. [İndir](https://pusula-hesap-servisi.onrender.com/download). Mağaza AAB dosyasında dış güncelleme kodu bulunmaz.
 
@@ -94,4 +94,8 @@ Sipariş e-postası / SMS, uygulama kapalıyken telefon bildirimi, galeriden gö
 
 ## Hazırlanan 1.0.4 — Bulunduğum yerde hava durumu
 
-Mağaza ana ekranında isteğe bağlı yaklaşık konum hava kartı vardır; kamp alanının üç günlük tahmini kendi detayındadır. Yalnızca ACCESS_COARSE_LOCATION kullanılır; arka plan konumu alınmaz. Yerel konum hesabın adresine veya veritabanına yazılmaz, kamp önbelleğine eklenmez. Açık/koyu ve izin durumu tasarım önizlemeleri eklendi. 24 Kasım: 68 birim ve konum/kamp hava durumu için 12 hedefli cihaz testi başarılı. İmzalı 1.0.4 APK ve sürüm kaydı bu değişikliklerle hazırlandı. GitHub’a push edilene kadar Render indirmesi 1.0.3 olarak kalır; önceki rapor ve teslim ZIP’i ayrıca güncellenmelidir. Ayrıntılar docs/hava-durumu.md içindedir.
+Mağaza ana ekranında isteğe bağlı yaklaşık konum hava kartı vardır; kamp alanının üç günlük tahmini kendi detayındadır. Yalnızca ACCESS_COARSE_LOCATION kullanılır; arka plan konumu alınmaz. Yerel konum hesabın adresine veya veritabanına yazılmaz, kamp önbelleğine eklenmez. Açık/koyu ve izin durumu tasarım önizlemeleri eklendi. 24 Kasım: 68 birim ve konum/kamp hava durumu için 12 hedefli cihaz testi başarılı. Konum kartı 1.0.4 ile eklendi. 1.0.5 sürümünde kart, sistem çubuğu kontrastı ve klavye yerleşimi iyileştirildi. Önceki rapor ve teslim ZIP’i ayrıca güncellenmelidir. Ayrıntılar docs/hava-durumu.md içindedir.
+
+## 1.0.5 arayüz düzeltmeleri
+
+Ana ekrandaki hava kartı daha kısa, açık/koyu tema ile uyumlu mavi yüzey ve simgeli hava koşuluyla gösterilir. Yenileme 48 dp erişilebilir simge düğmesidir; rüzgâr/yağış değerleri Türkçe sayı biçimindedir. Kampın üç günlük tahmini detay sayfasında kalır. Sistem saati ve bildirim simgelerinin açık/koyu rengi uygulama temasını izler. Scaffold boşluğu tüketilerek klavye yüksekliği bir kez uygulanır; kullanıcı ve yönetici alt menüleri klavye açıkken gizlenir. İki normal kullanıcı test hesabı için erişim bilgileri yalnızca Git dışında secrets/manual-test-access.json dosyasındadır.

@@ -1,10 +1,17 @@
 package com.pusula.app
 
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import android.content.Context
+import android.content.ContextWrapper
+import android.app.Activity
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -55,6 +62,14 @@ private val NightPalette = darkColorScheme(
 
 @Composable
 internal fun PusulaTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+    val view = LocalView.current
+    if (!view.isInEditMode) SideEffect {
+        val window = view.context.themeActivity()?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
+    }
     MaterialTheme(colorScheme = if (dark) NightPalette else DayPalette,
         typography = Typography(
             headlineLarge = TextStyle(fontSize = 32.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.6).sp),
@@ -74,3 +89,17 @@ internal fun PusulaTheme(dark: Boolean = false, content: @Composable () -> Unit)
         Box(Modifier.fillMaxSize()) { NatureBackdrop(); content() }
     }
 }
+
+private fun Context.themeActivity(): Activity? {
+    var current = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        val base = current.baseContext
+        if (base === current) return null
+        current = base
+    }
+    return current as? Activity
+}
+
+@Composable internal fun keyboardIsVisible(): Boolean =
+    androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0

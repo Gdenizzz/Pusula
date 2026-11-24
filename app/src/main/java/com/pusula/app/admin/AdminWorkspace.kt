@@ -82,10 +82,10 @@ internal fun AdminWorkspace(auth: AuthController, catalog: ProductCatalog, order
             colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         ) },
         bottomBar = {
-            AdminNavigationBar(section) { section = it; selectedCamp = null; selectedOrderId = null; editing = false }
+            if (!com.pusula.app.keyboardIsVisible()) AdminNavigationBar(section) { section = it; selectedCamp = null; selectedOrderId = null; editing = false }
         }
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), state = panelScroll, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), state = panelScroll, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { Text("PUSULA YÖNETİM", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium) }
             if (catalog.adminLoading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (section == "camps") {

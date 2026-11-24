@@ -49,3 +49,7 @@ Güncelleme akışına özel iki cihaz testi standart androidTestDebug kaynak gr
 Güncelleme kodu standart app/src/debug/java/com/pusula/app/updates klasöründedir. direct sürümü aynı kodu derler; release sürümü kendi sade arayüzünü kullanır. Güncelleme cihaz testleri androidTestDebug altında bulunur ve yalnızca debug/direct sürümlerine eklenir. Böylece mağaza testlerinde olmayan sınıflara erişilmez. Gradle ayarları değiştiğinde Android Studio’da File → Sync Project with Gradle Files çalıştırılmalıdır.
 
 24 Kasım: İmzalı telefon paketi 1.0.4 (sürüm kodu 6) olarak hazırlandı. Dağıtım betiği kaynak klasörü taşımasından kalan artımlı Kotlin önbelleklerini kullanmadan derleme yapar. Yerel APK ve sürüm kaydı commit ile tutulur; GitHub’a push işlemi yapılmadan Render’daki indirme güncellenmez.
+
+## 1.0.5 — 24 Kasım 2026
+
+Hava kartı, uygulama temasına göre sistem simgeleri ve IME boşlukları düzeltildi. 68 birim testi ve 12 hedefli cihaz testi (iki arayüz, dört yerel hava durum yönetimi, altı kamp hava testi) başarılı. Arayüz testleri ayrıca 1080×2400 telefon görünümünde tekrar geçti. Açık/koyu kart görselleri, durum çubuğu simge kontrastı ve klavye üst sınırı yalnızca ayrı test emülatöründe kontrol edildi. Android lint: 0 hata, 12 mevcut uyarı. İmzalı direct APK aynı sertifikayla sürüm kodu 7 olarak hazırlandı. İnceleme/test parolaları APK ve Git dışında tutulur.

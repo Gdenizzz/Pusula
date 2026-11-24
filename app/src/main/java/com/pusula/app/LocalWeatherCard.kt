@@ -13,6 +13,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
@@ -67,23 +71,57 @@ import java.util.Locale
 }
 
 @Composable internal fun LocalWeatherContent(state: LocalWeatherState, permission: Boolean, onRefresh: () -> Unit, onLocationSettings: () -> Unit) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Bulunduğun yerde hava durumu", style = MaterialTheme.typography.titleMedium)
-            if (!permission) Text("Yaklaşık konumunu kullanarak hava durumunu gösterebiliriz. İzin verdiğinde konumun tahmin almak için Open-Meteo’ya gönderilir; hesabına kaydedilmez.", style = MaterialTheme.typography.bodyMedium)
-            if (state.loading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Konumun ve hava durumu alınıyor…") }
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Bulunduğun yerde", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onTertiaryContainer)
+                if (permission) IconButton(onClick = onRefresh, enabled = !state.loading, modifier = Modifier.size(48.dp)) {
+                    Icon(painterResource(R.drawable.ic_weather_refresh), contentDescription = "Hava durumunu yenile", tint = MaterialTheme.colorScheme.onTertiaryContainer)
+                }
+            }
+            if (!permission) {
+                Text("Hava durumunu görmek için yaklaşık konumunu paylaşabilirsin.", style = MaterialTheme.typography.bodyMedium)
+                Text("Konumun tahmin için Open-Meteo’ya gönderilir; hesabına kaydedilmez.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                FilledTonalButton(onClick = onRefresh, modifier = Modifier.heightIn(min = 48.dp)) { Text("Konumumu kullan") }
+            }
+            if (state.loading) {
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.tertiary)
+                Text("Hava durumu güncelleniyor…", style = MaterialTheme.typography.bodyMedium)
+            }
             state.weather?.let { weather ->
-                Text("${String.format(Locale.forLanguageTag("tr-TR"), "%.1f", weather.current.temperature)} °C · ${weatherCondition(weather.current.code).title}", style = MaterialTheme.typography.headlineSmall)
-                Text("Rüzgâr: ${weather.current.windSpeed?.let { "$it km/sa" } ?: "—"} · Yağış: ${weather.current.precipitation?.let { "$it mm" } ?: "—"}")
-                val time = Instant.ofEpochSecond(weather.current.time).atZone(ZoneId.of("Europe/Istanbul")).format(DateTimeFormatter.ofPattern("dd.MM HH:mm"))
-                Text("Yaklaşık bulunduğun bölge · $time · Türkiye saati", style = MaterialTheme.typography.bodySmall)
+                val current = weather.current
+                val condition = weatherCondition(current.code)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    WeatherSymbol(condition.kind, Modifier.size(52.dp), current.isDay)
+                    Column(Modifier.weight(1f)) {
+                        Text("${weatherNumber(current.temperature)}°", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
+                        Text(condition.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LocalWeatherMetric("Rüzgâr", "${weatherNumber(current.windSpeed)} km/sa", Modifier.weight(1f))
+                    LocalWeatherMetric("Yağış", "${weatherNumber(current.precipitation)} mm", Modifier.weight(1f))
+                }
+                val time = Instant.ofEpochSecond(current.time).atZone(ZoneId.of("Europe/Istanbul")).format(DateTimeFormatter.ofPattern("HH:mm"))
+                Text("Open-Meteo · $time · Türkiye saati", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
             }
-            OutlinedButton(onClick = onRefresh, enabled = !state.loading, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(if (!permission) "Konumumu kullan" else "Konumu ve hava durumunu yenile")
+            state.error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onRefresh) { Text("Yeniden dene") }
+                    TextButton(onClick = onLocationSettings) { Text("Konum ayarları") }
+                }
             }
-            if (state.error != null) TextButton(onClick = onLocationSettings) { Text("Konum ayarlarını aç") }
-            if (permission) Text("Hava tahmini: Open-Meteo · Kamp alanlarının tahmini kendi detay sayfalarındadır.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable private fun LocalWeatherMetric(label: String, value: String, modifier: Modifier) {
+    Surface(modifier, color = MaterialTheme.colorScheme.surface.copy(alpha = .60f), shape = MaterialTheme.shapes.small) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleSmall)
         }
     }
 }

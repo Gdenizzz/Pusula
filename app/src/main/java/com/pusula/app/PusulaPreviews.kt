@@ -63,7 +63,7 @@ import com.pusula.app.data.*
 @Preview(name = "E-posta doğrulama · Koyu", group = "03 · Hesap", showBackground = true, widthDp = 412, heightDp = 915, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable private fun EmailVerificationPreview() {
     PreviewFrame(signedIn = false) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp)) {
             item { AuthPanelContent(account = Account("preview", "ornek@example.com", "Örnek Kullanıcı", false)) }
         }
     }
@@ -219,7 +219,7 @@ private val previewAccount = Account("preview-customer", "ornek@example.com", "�
 @Composable private fun AuthPreview(initialMode: String) {
     var mode by remember { mutableStateOf(initialMode) }
     PreviewFrame(signedIn = false, back = mode != "login", onBack = { mode = "login" }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             if (mode != "reset") item { OutdoorHero("Maceran burada başlıyor.", "Kamp ekipmanlarını ve kamp alanlarını keşfetmek için giriş yap veya hesap oluştur.") }
             item { AuthPanelContent(mode = mode, onModeChange = { mode = it }) }
         }
@@ -231,7 +231,7 @@ private val previewAccount = Account("preview-customer", "ornek@example.com", "�
     dark: Boolean = isSystemInDarkTheme(), content: LazyListScope.() -> Unit
 ) {
     PreviewFrame(dark = dark, back = back, selectedTab = selectedTab, adminSection = adminSection) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), state = rememberLazyListState(initialFirstVisibleItemIndex = initialItem),
+        LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), state = rememberLazyListState(initialFirstVisibleItemIndex = initialItem),
             contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }
@@ -249,7 +249,7 @@ private val previewAccount = Account("preview-customer", "ornek@example.com", "�
                     Icon(painterResource(R.drawable.ic_notifications), contentDescription = "Bildirimler", modifier = Modifier.size(26.dp))
                 } },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) },
-            bottomBar = { if (adminSection != null) AdminNavigationBar(adminSection) {} else if (signedIn) PusulaNavigationBar(selectedTab) {} },
+            bottomBar = { if (adminSection != null) AdminNavigationBar(adminSection) {} else if (signedIn && !keyboardIsVisible()) PusulaNavigationBar(selectedTab) {} },
             content = content)
     }
 }
