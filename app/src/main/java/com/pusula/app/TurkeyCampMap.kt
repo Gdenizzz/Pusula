@@ -14,7 +14,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.graphics.luminance
+import androidx.core.view.WindowCompat
 import org.json.JSONObject
+import androidx.compose.ui.res.painterResource
+import com.pusula.app.ui.camps.CampMapToolbar
 import com.pusula.app.data.Campsite
 
 private data class CampViewport(val lat: Double, val lon: Double, val zoom: Double)
@@ -46,9 +52,9 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
  }
  @Composable fun MapContent(modifier: Modifier) {
   if (failed) Column(modifier.padding(20.dp)) {
-   Text("Harita motoru kapandı.")
+   Text("Harita yüklenemedi.")
    Button(onClick = { failed=false; attempt++ }) { Text("Yeniden dene") }
-  } else if (mapJson == null) { LinearProgressIndicator(modifier) } else key(fullscreen,attempt,mapJson) {
+  } else if (mapJson == null) { Box(modifier, contentAlignment=androidx.compose.ui.Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp), strokeWidth=3.dp) } } else key(fullscreen,attempt,mapJson) {
    AndroidView(modifier=modifier,factory={ctx ->
     val assetLoader = campAssetLoader(ctx, mapJson!!)
     object : WebView(ctx) {
@@ -61,6 +67,7 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
      }
     }.apply {
      web=this
+     layoutParams=ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
      settings.javaScriptEnabled=true
      settings.domStorageEnabled=true
      settings.allowFileAccess=false
@@ -68,7 +75,13 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
      settings.userAgentString += " Pusula/0.1 (+https://github.com/Gdenizzz/Pusula)"
      webViewClient=object : WebViewClient() {
       override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest): android.webkit.WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
-      override fun shouldOverrideUrlLoading(view:WebView?,request:WebResourceRequest?):Boolean=true
+      override fun shouldOverrideUrlLoading(view:WebView?,request:WebResourceRequest?):Boolean {
+       val target=request?.url
+       if (target?.scheme=="https" && target.host in setOf("www.openstreetmap.org","openstreetmap.org","www.geoboundaries.org")) {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,target)) }
+       }
+       return true
+      }
       override fun onPageFinished(view:WebView?,url:String?) {
        viewport?.let { v -> view?.evaluateJavascript("window.restoreCampView && window.restoreCampView(${v.lat},${v.lon},${v.zoom});",null) }
        view?.evaluateJavascript("window.refreshCampMap && window.refreshCampMap();",null)
@@ -109,22 +122,28 @@ private data class CampViewport(val lat: Double, val lon: Double, val zoom: Doub
    })
   }
  }
- Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-  Text("Türkiye kamp haritası",style=MaterialTheme.typography.titleLarge)
-  Text("Haritayı tek parmakla kaydır, iki parmakla yakınlaştır. + / − düğmelerini de kullanabilirsin.")
-  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-   Button(onClick={switchSize(true)},modifier=Modifier.weight(1f).heightIn(min=52.dp)) { Text("Tam ekran") }
-   OutlinedButton(onClick={viewport=null; web?.evaluateJavascript("window.resetCampView && window.resetCampView();",null)},modifier=Modifier.weight(1f).heightIn(min=52.dp)) { Text("Türkiye'ye dön") }
+ Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f))) {
+  Column {
+   CampMapToolbar(onReset = { viewport=null; web?.evaluateJavascript("window.resetCampView && window.resetCampView();",null) }, onExpand = { switchSize(true) })
+   if (!fullscreen) MapContent(Modifier.fillMaxWidth().height(360.dp))
   }
-  if (!fullscreen) MapContent(Modifier.fillMaxWidth().height(440.dp))
-  Text("Her ilde bilgisi en dolu en fazla 5 isimli alan. İl sınırları: geoBoundaries / OpenStreetMap (2021), CC BY-SA 2.0.",style=MaterialTheme.typography.bodySmall)
-  Text("© OpenStreetMap contributors · ODbL. Kamp kayıtları: Overpass API. Kaydın bulunması, tesisin açık veya kamp izni olduğunu garanti etmez. Harita zemini internet gerektirir.",style=MaterialTheme.typography.bodySmall)
- } }
+ }
  if (fullscreen) Dialog(onDismissRequest={switchSize(false)},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
+  val dialogView=LocalView.current
+  val lightBars=MaterialTheme.colorScheme.surface.luminance() > .5f
+  SideEffect {
+   val dialogWindow=(dialogView.parent as? DialogWindowProvider)?.window
+   if(dialogWindow!=null) WindowCompat.getInsetsController(dialogWindow,dialogView).apply {
+    isAppearanceLightStatusBars=lightBars
+    isAppearanceLightNavigationBars=lightBars
+   }
+  }
   Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-   Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-    Button(onClick={switchSize(false)},modifier=Modifier.weight(1f).heightIn(min=52.dp)) { Text("Haritadan çık") }
-    OutlinedButton(onClick={viewport=null;web?.evaluateJavascript("window.resetCampView && window.resetCampView();",null)},modifier=Modifier.weight(1f).heightIn(min=52.dp)) { Text("Türkiye'ye dön") }
+   Row(Modifier.fillMaxWidth().padding(horizontal=8.dp), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+    Text("Kamp haritası", style=MaterialTheme.typography.titleMedium, modifier=Modifier.weight(1f).padding(start=12.dp))
+    IconButton(onClick={viewport=null;web?.evaluateJavascript("window.resetCampView && window.resetCampView();",null)}) { Icon(painterResource(R.drawable.ic_map_reset), contentDescription="Türkiye'ye dön") }
+    IconButton(onClick={switchSize(false)}) { Icon(painterResource(R.drawable.ic_action_close), contentDescription="Haritadan çık") }
    }
    MapContent(Modifier.fillMaxWidth().weight(1f))
   } }

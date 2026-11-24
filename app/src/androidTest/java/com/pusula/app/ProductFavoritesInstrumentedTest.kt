@@ -2,6 +2,7 @@ package com.pusula.app
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -79,6 +80,17 @@ class ProductFavoritesInstrumentedTest {
                 val reopened = CustomerViewModel(LocalUserPreferencesRepository(context)); reopened.bindAccount("ui-product-favorite-test")
                 assertEquals(setOf(product.id), reopened.state.value.productFavorites)
             }
+            val heart = waitNode { it.contentDescription?.toString() == "${product.name} · Favorilerden çıkar" }
+            val heartBounds = Rect(); heart.getBoundsInScreen(heartBounds)
+            val pixels = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+            var redPixels = 0
+            for (y in heartBounds.top.coerceAtLeast(0) until heartBounds.bottom.coerceAtMost(pixels.height)) {
+                for (x in heartBounds.left.coerceAtLeast(0) until heartBounds.right.coerceAtMost(pixels.width)) {
+                    val color = pixels.getPixel(x,y); val r = android.graphics.Color.red(color); val g = android.graphics.Color.green(color); val b = android.graphics.Color.blue(color)
+                    if (r > 150 && r > g * 1.3 && r > b * 1.2) redPixels++
+                }
+            }
+            pixels.recycle(); assertTrue("Selected product heart must be red", redPixels > 8)
             tap(waitNode { it.text?.toString() == "Favorilerim" })
             waitNode { it.text?.toString() == product.name }; save("favorite-products")
             tap(waitNode { it.text?.toString() == "Kamp alanları" })

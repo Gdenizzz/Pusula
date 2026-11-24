@@ -15,14 +15,9 @@ import com.pusula.app.data.Campsite
 @Composable internal fun CampMapDesignPreview(camps: List<Campsite>) {
     val marker = MaterialTheme.colorScheme.secondary
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Türkiye kamp haritası", style = MaterialTheme.typography.titleLarge)
-            Text("Haritayı tek parmakla kaydır, iki parmakla yakınlaştır. + / − düğmelerini de kullanabilirsin.")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {}, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Tam ekran") }
-                OutlinedButton(onClick = {}, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("Türkiye'ye dön") }
-            }
-            Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().height(440.dp)) {
+        Column {
+            com.pusula.app.ui.camps.CampMapToolbar({}, {})
+            Surface(color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth().height(360.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Box(Modifier.fillMaxWidth().aspectRatio(624f / 280f)) {
                         Icon(painterResource(R.drawable.preview_turkey_provinces), contentDescription = "Türkiye il sınırları", tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .55f), modifier = Modifier.fillMaxSize())
@@ -39,7 +34,6 @@ import com.pusula.app.data.Campsite
                     Text("Harita tasarım önizlemesi", style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp))
                 }
             }
-            Text("İl sınırları: geoBoundaries / OpenStreetMap (2021), CC BY-SA 2.0. Örnek kamp işaretleri yalnızca önizlemede kullanılır.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }

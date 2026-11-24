@@ -50,7 +50,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Kaynak sürüm **1.0.6**, `versionCode=8`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Kaynak sürüm **1.0.7**, `versionCode=9`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Telefon için güncelleme özellikli imzalı APK, `tools/Prepare-DirectUpdate.ps1` ile `direct` derlemesinden hazırlanır. [İndir](https://pusula-hesap-servisi.onrender.com/download). Mağaza AAB dosyasında dış güncelleme kodu bulunmaz.
 
@@ -105,3 +105,7 @@ Ana ekrandaki hava kartı daha kısa, açık/koyu tema ile uyumlu mavi yüzey ve
 Ürün kartı ve detayındaki kalp, ürünü o hesabın ürün favorilerine ekler/çıkarır. Favorilerim altında Ürünler ve Kamp alanları ayrı seçimlerdir. Eski kamp kayıtları korunur; iki tür farklı yerel anahtarlarda kullanıcı UID’sine göre saklanır ve hesap silmede temizlenir. Satıştan kaldırılan ürünün favori kimliği veri yüklenemedi diye silinmez. Büyük hava kartı kaldırılmıştır; sıcaklık ve kısa koşul simgesi üst panelin sağındadır. İzin/yenileme/hata seçenekleri göstergeye dokununca açılır; kampın üç günlük tahmini kendi detayında kalır.
 
 Değişen UI bileşenleri ui/favorites, ui/store ve ui/weather paketlerindedir; hesap durumu CustomerViewModel, kalıcılık UserPreferencesRepository üzerinden yönetilir. Firebase varsayılan e-posta gönderimi Türkçe/Pusula gönderen adıyla ayarlandı; özel logolu HTML gövde Firebase tarafından etkinleştirilmedi. Hazır şablonlar ve doğrulama aracı server/mail ve server/scripts/configure-auth-emails.js içindedir; ücretli SMTP veya yeni sunucu eklenmedi.
+
+## 1.0.7 — Harita odaklı Keşfet ve görsel düzen
+
+Keşfet doğrudan etkileşimli harita ile açılır. Uzun kaynak, tarih ve seçim açıklamaları Harita bilgileri düğmesindedir; gerekli küçük harita atfı korunur. Arama ve tür filtreleri haritanın altındadır. Harita araçları simge düğmeleridir; tam ekran görünümü ve Türkiye sınırlarına dönme korunur. Açık/koyu yüzeyler, kartlar ve alt menü ortak orman yeşili palete uyar. Favorilenmiş ürün ve kamp kalpleri kırmızı dolgulu, kısa renk/ölçek geçişlidir. Yeni bileşenler ui/camps ve ui/components altındadır. Yeni hizmet, izin veya veri kaynağı eklenmedi.

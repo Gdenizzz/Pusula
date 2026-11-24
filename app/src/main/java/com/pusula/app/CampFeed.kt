@@ -30,18 +30,22 @@ internal data class CampFeed(val snapshot: CampSnapshot? = null, val loading: Bo
 }
 
 @Composable internal fun CampFeedStatus(feed: CampFeed, onRefresh: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Kaynak: OpenStreetMap · Overpass API", style = MaterialTheme.typography.labelMedium)
-        feed.snapshot?.let {
-            val time = java.time.Instant.ofEpochMilli(it.fetchedAt).atZone(java.time.ZoneId.of("Europe/Istanbul")).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))
-            Text("Son alınma: $time · ${it.camps.size} seçili alan", style = MaterialTheme.typography.bodySmall)
-            if (it.stale) Text("Son başarılı kayıtlar gösteriliyor; güncel bilgiler kaynakta henüz alınamadı.", style = MaterialTheme.typography.bodySmall)
+    var information by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        val summary = when {
+            feed.loading -> "Alanlar güncelleniyor…"
+            feed.error != null && feed.snapshot == null -> "Kayıtlar alınamadı"
+            feed.snapshot?.stale == true || feed.error != null -> "${feed.camps.size} alan · Kayıtlı veriler"
+            else -> "${feed.camps.size} kamp alanı"
         }
-        if (feed.loading) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Kamp kayıtları kontrol ediliyor…") }
-        feed.error?.let { Text(it, color = MaterialTheme.colorScheme.error)
-            if (feed.snapshot != null) Text("Son alınan kayıtlar gösteriliyor.")
+        Text(summary, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        if (feed.loading) CircularProgressIndicator(Modifier.padding(14.dp).size(20.dp), strokeWidth = 2.dp)
+        else IconButton(onClick = onRefresh, modifier = Modifier.size(48.dp)) {
+            Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_action_refresh), contentDescription = "Kamp alanlarını yenile")
         }
-        OutlinedButton(onClick = onRefresh, enabled = !feed.loading) { Text("Kamp alanlarını yenile") }
-        Text("İl başına bilgisi en dolu en fazla 5 isimli alan. Deniz, göl ve orman filtreleri yalnızca kaynakta bu bilgi varsa eşleşir.", style = MaterialTheme.typography.bodySmall)
+        IconButton(onClick = { information = true }, modifier = Modifier.size(48.dp)) {
+            Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_info_outline), contentDescription = "Harita bilgileri")
+        }
     }
+    if (information) com.pusula.app.ui.camps.CampMapInfo(feed) { information = false }
 }

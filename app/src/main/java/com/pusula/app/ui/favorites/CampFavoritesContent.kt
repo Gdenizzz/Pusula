@@ -1,6 +1,7 @@
 package com.pusula.app.ui.favorites
 
 import com.pusula.app.Heading
+import com.pusula.app.ui.camps.CampListCard
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -29,14 +30,6 @@ internal fun LazyListScope.favoriteCampItems(
         }
     }
     items(selected, key = { it.id }) { camp ->
-        Card(onClick = { onSelect(camp.id) }, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(camp.city, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text(camp.name, style = MaterialTheme.typography.titleLarge)
-                Text(camp.facilities, style = MaterialTheme.typography.bodyMedium)
-                OutlinedButton(onClick = { onSelect(camp.id) }, modifier = Modifier.fillMaxWidth()) { Text("Detayları gör →") }
-                TextButton(onClick = { onToggle(camp) }, modifier = Modifier.fillMaxWidth()) { Text("♥ Favorilerden çıkar") }
-            }
-        }
+        CampListCard(camp, true, { onSelect(camp.id) }, { onToggle(camp) })
     }
 }

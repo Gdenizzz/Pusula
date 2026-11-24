@@ -26,32 +26,19 @@ import androidx.compose.ui.unit.sp
 
 @Composable internal fun OutdoorHero(title: String, subtitle: String, compact: Boolean = false) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF142E2C), Color(0xFF25463E))))) {
+        .background(Brush.linearGradient(listOf(Color(0xFF113C2D), Color(0xFF1F5742))))) {
         Canvas(Modifier.matchParentSize()) {
             val w = size.width; val h = size.height
-            val sun = Offset(w * .88f, h * .25f)
-            drawCircle(Color(0xFFF1A46E).copy(alpha = .08f), 42.dp.toPx(), sun)
-            drawCircle(Color(0xFFF1A46E), 19.dp.toPx(), sun)
-            fun mountain(points: List<Offset>, color: Color) {
-                val path = Path().apply { moveTo(0f,h); points.forEach { lineTo(it.x,it.y) }; lineTo(w,h); close() }
-                drawPath(path,color)
+            for (index in 0..5) {
+                val spread = index * 30.dp.toPx()
+                drawOval(Color.White.copy(alpha = .045f), topLeft = Offset(w * .66f - spread, -h * .25f - spread),
+                    size = androidx.compose.ui.geometry.Size(w * .7f + spread * 2, h * 1.8f + spread * 2), style = Stroke(1.dp.toPx()))
             }
-            mountain(listOf(Offset(0f,h*.98f),Offset(w*.25f,h*.76f),Offset(w*.45f,h*.96f),Offset(w*.78f,h*.63f),Offset(w,h*.89f)),Color(0xFF47695B))
-            mountain(listOf(Offset(0f,h),Offset(w*.29f,h*.92f),Offset(w*.60f,h*.99f),Offset(w*.89f,h*.80f),Offset(w,h*.88f)),Color(0xFF315346))
-            val tent = Path().apply { moveTo(w*.65f,h*.98f); lineTo(w*.77f,h*.74f); lineTo(w*.93f,h*.98f); close() }
-            drawPath(tent,Color(0xFFEFB080))
-            val door = Path().apply { moveTo(w*.72f,h*.98f); lineTo(w*.77f,h*.79f); lineTo(w*.82f,h*.98f); close() }
-            drawPath(door,Color(0xFF8C4C2D))
-            val tree = Path().apply { moveTo(w*.16f,h*.80f); lineTo(w*.10f,h*.99f); lineTo(w*.22f,h*.99f); close() }
-            drawPath(tree,Color(0xFF102F29))
         }
-        Column(Modifier.padding(start=24.dp,end=24.dp,top=24.dp,bottom=if(compact) 66.dp else 90.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(6.dp).clip(RoundedCornerShape(50)).background(Color(0xFFF1A46E)))
-                Text("KAMP · KEŞİF · EKİPMAN",color=Color(0xFFE8D7C6),fontSize=11.sp,fontWeight=FontWeight.SemiBold,letterSpacing=1.sp)
-            }
-            Text(title,style=MaterialTheme.typography.headlineMedium,color=Color.White,modifier=Modifier.fillMaxWidth(.85f))
-            Text(subtitle,style=MaterialTheme.typography.bodyMedium,color=Color(0xFFE2ECE7),modifier=Modifier.fillMaxWidth(.79f))
+        Column(Modifier.padding(horizontal = 24.dp, vertical = if (compact) 24.dp else 30.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("DOĞAYA HAZIR", color = Color(0xFFB9DDCB), style = MaterialTheme.typography.labelSmall, letterSpacing = 1.6.sp)
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = Color.White)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFE0EDE6))
         }
     }
 }
@@ -72,9 +59,9 @@ import androidx.compose.ui.unit.sp
 }
 
 @Composable internal fun pusulaNavigationColors() = NavigationBarItemDefaults.colors(
-    selectedIconColor=MaterialTheme.colorScheme.onSecondaryContainer,
+    selectedIconColor=MaterialTheme.colorScheme.onPrimaryContainer,
     selectedTextColor=MaterialTheme.colorScheme.onSurface,
-    indicatorColor=MaterialTheme.colorScheme.secondaryContainer,
+    indicatorColor=MaterialTheme.colorScheme.primaryContainer,
     unselectedIconColor=MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor=MaterialTheme.colorScheme.onSurfaceVariant
 )

@@ -200,9 +200,8 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
             }
         ) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item { Text(when { showOrders -> "Siparişlerim"; tab == 1 -> "Kamp rotaları"; tab == 2 -> "Favorilerim"; tab == 3 -> "Kamp hazırlığım"; tab == 4 -> "Hesabım"; catalog.confirmed -> "Mağaza • Güncel ürünler"; else -> "Mağaza • Veriler yükleniyor" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
-                if (catalog.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
-                catalog.error?.let { error -> item {
+                if ((tab == 0 || tab == 3 || selectedProduct != null) && catalog.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                if (tab == 0 || tab == 3 || selectedProduct != null) catalog.error?.let { error -> item {
                     InfoCard("Mağazaya bağlanılamadı", error)
                     TextButton(onClick = { authController.account?.uid?.let { catalog.start(it) } }) { Text("Yeniden dene") }
                 } }

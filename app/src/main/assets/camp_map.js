@@ -2,13 +2,14 @@ async function initializeCampMap() {
 try {
  const readJson=async name=>{const response=await fetch(name);if(!response.ok)throw new Error('asset');return response.json();};
  const [camps,provinces]=await Promise.all([readJson('/feed/camps.json'),readJson('turkey_provinces.geojson')]);
- const map=L.map('map',{preferCanvas:true,dragging:true,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,zoomSnap:0.5,zoomDelta:1,minZoom:3,maxZoom:18,inertia:true,fadeAnimation:false,zoomAnimation:false,markerZoomAnimation:false}).setView([39,35],5);
+ const map=L.map('map',{preferCanvas:true,dragging:true,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,zoomSnap:0.5,zoomDelta:1,minZoom:3,maxZoom:18,inertia:true,fadeAnimation:true,zoomAnimation:true,markerZoomAnimation:false}).setView([39,35],5);
  window.getCampView=()=>({lat:map.getCenter().lat,lon:map.getCenter().lng,zoom:map.getZoom()});
  window.restoreCampView=(lat,lon,zoom)=>map.setView([lat,lon],zoom,{animate:false});
- window.resetCampView=()=>map.setView([39,35],5,{animate:false});
+ const fitCountry=()=>map.fitBounds([[35.6,25.6],[42.2,44.9]],{padding:[18,24],maxZoom:6,animate:false});
+ window.resetCampView=fitCountry;fitCountry();
  const status=document.getElementById('status');
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,keepBuffer:0,updateWhenIdle:true,attribution:'© OpenStreetMap contributors'}).addTo(map).on('tileerror',()=>{status.textContent=camps.length+' kamp alanı · Harita zemini için internet bağlantısını kontrol et.';});
- const boundaries=L.geoJSON(provinces,{style:{color:'#735124',weight:2,opacity:0.85,fill:false},onEachFeature:(feature,layer)=>{const label=document.createElement('span');label.textContent=feature.properties.shapeName;layer.bindTooltip(label,{sticky:true});}}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,keepBuffer:0,updateWhenIdle:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map).on('tileerror',()=>{status.textContent='Harita zemini yüklenemedi';status.classList.add('map-warning');});
+ const boundaries=L.geoJSON(provinces,{attribution:'<a href="https://www.geoboundaries.org/">geoBoundaries</a> · CC BY-SA 2.0',style:{color:'#5a796a',weight:1.25,opacity:0.75,fill:false},onEachFeature:(feature,layer)=>{const label=document.createElement('span');label.textContent=feature.properties.shapeName;layer.bindTooltip(label,{sticky:true});}}).addTo(map);
  L.control.layers(null,{'İl sınırları':boundaries},{collapsed:true}).addTo(map);
  const points=L.layerGroup().addTo(map);
  let activeCamp=null;
@@ -29,7 +30,7 @@ try {
    else {map.closePopup();popup.openOn(map);activeCamp=c.id;}
   });
  });
- status.textContent=camps.length+' kamp alanı · İl başına en fazla 5';
+ status.textContent=camps.length+' alan';
  window.refreshCampMap=()=>{const el=document.getElementById('map');el.style.height=Math.max(window.innerHeight,320)+'px';map.invalidateSize({animate:false});};
  window.addEventListener('resize',window.refreshCampMap);
  new ResizeObserver(()=>map.invalidateSize({animate:false})).observe(document.getElementById('map'));

@@ -1,6 +1,6 @@
 # Veri Güvenliği beyan hazırlığı
 
-Makine tarafından okunabilir yanıtlar `veri-guvenligi.json` dosyasındadır. Bunlar hazırlanan 1.0.6 kodunun davranışı için hazırlanmıştır; Play Console'a gönderilmemiştir. SDK veya veri davranışı değişirse beyan da değiştirilir. Formun güncel etiketleri hesap sahibi tarafından eşleştirilir.
+Makine tarafından okunabilir yanıtlar `veri-guvenligi.json` dosyasındadır. Bunlar hazırlanan 1.0.7 kodunun davranışı için hazırlanmıştır; Play Console'a gönderilmemiştir. SDK veya veri davranışı değişirse beyan da değiştirilir. Formun güncel etiketleri hesap sahibi tarafından eşleştirilir.
 
 | Veri | Toplanır | Paylaşılır | Kullanım |
 | --- | --- | --- | --- |
