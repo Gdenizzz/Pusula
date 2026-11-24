@@ -8,7 +8,7 @@
 - Gerçek ödeme ve dijital ürün satışı: Yok. Siparişler eğitim amaçlı örnek akış; fiziksel ürün teslimatı yapılmaz.
 - Kullanıcılar arası sohbet, herkese açık kullanıcı paylaşımı, kullanıcı değerlendirmesi, kumar, ödül/parasal yarışma, cinsel/şiddet içeriği: Yok. Yönetici katalog/veri yönetimi vardır.
 - İçerik derecelendirmesi: Yukarıdaki gerçek işlevlere göre IARC anket yanıtı hazırlığı. Gerçek IARC sonucu/etiketi Play Console anketi yapılmadan uydurulmaz.
-- Hassas izin: INTERNET dışında uygulamanın beyan ettiği çalışma zamanı izni yok. Birleşik release manifesti: INTERNET, ACCESS_NETWORK_STATE, READ_GSERVICES ve uygulamaya özel DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. Konum/kamera/mikrofon/AD_ID izni yoktur. Release açık metin trafiğini açıkça kapatır.
+- Hassas izin: Ana ekranın isteğe bağlı hava durumu için yalnızca ACCESS_COARSE_LOCATION çalışma zamanı izni istenir. Birleşik release manifesti: INTERNET, ACCESS_COARSE_LOCATION, ACCESS_NETWORK_STATE, READ_GSERVICES ve uygulamaya özel DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION. Yaklaşık konum isteğe bağlıdır; ACCESS_FINE_LOCATION ve ACCESS_BACKGROUND_LOCATION, kamera/mikrofon/AD_ID izinleri yoktur. Release açık metin trafiğini açıkça kapatır.
 - Gizlilik bağlantısı: https://pusula-hesap-servisi.onrender.com/privacy
 - Hesap silme bağlantısı: https://pusula-hesap-servisi.onrender.com/delete-account
 

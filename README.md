@@ -50,7 +50,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Sürüm **1.0.3**, `versionCode=5`. Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Kaynak sürüm **1.0.4**, `versionCode=6`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Telefon için güncelleme özellikli imzalı APK, `tools/Prepare-DirectUpdate.ps1` ile `direct` derlemesinden hazırlanır. [İndir](https://pusula-hesap-servisi.onrender.com/download). Mağaza AAB dosyasında dış güncelleme kodu bulunmaz.
 
@@ -91,3 +91,7 @@ Gerçek telefonda son hesap / sipariş kullanıcı akışları, fiziksel cihaz b
 - Güncel rapor `docs/rapor/231307024.pdf` dosyasındadır.
 
 Sipariş e-postası / SMS, uygulama kapalıyken telefon bildirimi, galeriden görsel yükleme ve GPS ile yakın alan arama bu sürümün kapsamında değildir. Kayıt doğrulama ve parola sıfırlama e-postaları ile uygulama içi bildirimler çalışır.
+
+## Hazırlanan 1.0.4 — Bulunduğum yerde hava durumu
+
+Mağaza ana ekranında isteğe bağlı yaklaşık konum hava kartı vardır; kamp alanının üç günlük tahmini kendi detayındadır. Yalnızca ACCESS_COARSE_LOCATION kullanılır; arka plan konumu alınmaz. Yerel konum hesabın adresine veya veritabanına yazılmaz, kamp önbelleğine eklenmez. Açık/koyu ve izin durumu tasarım önizlemeleri eklendi. 24 Kasım: 68 birim ve konum/kamp hava durumu için 12 hedefli cihaz testi başarılı. İmzalı 1.0.4 APK ve sürüm kaydı bu değişikliklerle hazırlandı. GitHub’a push edilene kadar Render indirmesi 1.0.3 olarak kalır; önceki rapor ve teslim ZIP’i ayrıca güncellenmelidir. Ayrıntılar docs/hava-durumu.md içindedir.

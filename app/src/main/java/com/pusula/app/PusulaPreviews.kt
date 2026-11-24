@@ -253,3 +253,12 @@ private val previewAccount = Account("preview-customer", "ornek@example.com", "�
             content = content)
     }
 }
+
+@Preview(name = "Bulunduğum yerde hava · Açık", group = "04 · Kamp alanları", showBackground = true)
+@Composable private fun LocalWeatherLightPreview() { PreviewScreen(dark = false) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}, {}) } } }
+
+@Preview(name = "Bulunduğum yerde hava · Koyu", group = "04 · Kamp alanları", showBackground = true)
+@Composable private fun LocalWeatherDarkPreview() { PreviewScreen(dark = true) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}, {}) } } }
+
+@Preview(name = "Konum izni · Hava durumu", group = "04 · Kamp alanları", showBackground = true)
+@Composable private fun LocalWeatherPermissionPreview() { PreviewScreen(dark = false) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(), false, {}, {}) } } }

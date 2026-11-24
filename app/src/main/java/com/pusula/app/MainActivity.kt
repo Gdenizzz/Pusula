@@ -217,6 +217,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                         }
                     }
                     tab == 0 -> {
+                        item(key = "local-weather") { LocalWeatherCard() }
                         storeItems(catalog.products, catalog.loading, catalog.error, query, category,
                             onQueryChange = { query = it }, onCategoryChange = { category = it },
                             onSelectProduct = { selectedProduct = it })

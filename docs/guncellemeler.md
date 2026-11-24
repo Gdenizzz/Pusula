@@ -39,3 +39,13 @@ Kaynaklar: [Android uygulama güncellemeleri](https://developer.android.com/goog
 Mevcut Render servisinden APK'nın tamamı indirilip SHA-256 ve boyutuyla karşılaştırıldı; kısmi indirme ve eski dosyadan kalan parçayı yeniden başlatma kontrolleri geçti. İmza ve 16 KB ZIP hizalaması doğrulandı. Release AAB'nin DEX dosyalarında dış güncelleme repository/URL kodunun bulunmadığı ve iki dağıtımda da paket kurma izni istenmediği kontrol edildi.
 
 Bu özellik 1.0.3 APK'nın bir defa kurulmasını gerektirir. 1.0.3 güncel olduğu sürece yeni sürüm uyarısı çıkmaz. Sonraki APK'lar daha yüksek sürüm koduyla hazırlanıp mevcut sunucuda yayımlandığında uyarı görünür. 18 Kasım tarihli rapor ve teslim ZIP'i bu ek özelliğin öncesine aittir; bu adımda raporun onaylanmış düzeni değiştirilmedi.
+
+## Test kaynakları — 24 Kasım 2026
+
+Güncelleme akışına özel iki cihaz testi standart androidTestDebug kaynak grubundadır. direct test derlemesi aynı kaynak grubunu kullanır; release test derlemesi bu sınıfları içermez. Böylece dış güncelleme kodunu içermeyen mağaza sürümünde UpdateManifest / AppUpdateViewModel için çözümlenemeyen başvuru hataları oluşmaz. Üç varyantın cihaz testi Kotlin derlemesi ve 64 birim testinin mevcut başarılı sonucu doğrulandı. Gradle kaynak grubu değişikliklerinden sonra Android Studio'da File → Sync Project with Gradle Files çalıştırılmalıdır.
+
+## Android Studio kaynak düzeni — 24 Kasım 2026
+
+Güncelleme kodu standart app/src/debug/java/com/pusula/app/updates klasöründedir. direct sürümü aynı kodu derler; release sürümü kendi sade arayüzünü kullanır. Güncelleme cihaz testleri androidTestDebug altında bulunur ve yalnızca debug/direct sürümlerine eklenir. Böylece mağaza testlerinde olmayan sınıflara erişilmez. Gradle ayarları değiştiğinde Android Studio’da File → Sync Project with Gradle Files çalıştırılmalıdır.
+
+24 Kasım: İmzalı telefon paketi 1.0.4 (sürüm kodu 6) olarak hazırlandı. Dağıtım betiği kaynak klasörü taşımasından kalan artımlı Kotlin önbelleklerini kullanmadan derleme yapar. Yerel APK ve sürüm kaydı commit ile tutulur; GitHub’a push işlemi yapılmadan Render’daki indirme güncellenmez.

@@ -44,7 +44,7 @@ class DirectUpdateFlowInstrumentedTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val latest = HttpAppUpdateRepository().latest()
         assertEquals(context.packageName, latest.packageName)
-        assertEquals(UpdateDecision.CURRENT, updateDecision(latest, 5, android.os.Build.VERSION.SDK_INT, installedSigningCertificate(context)))
+        assertEquals(UpdateDecision.CURRENT, updateDecision(latest, com.pusula.app.BuildConfig.VERSION_CODE.toLong(), android.os.Build.VERSION.SDK_INT, installedSigningCertificate(context)))
         assertEquals(latest.signingCertificateSha256, installedSigningCertificate(context))
     }
 }

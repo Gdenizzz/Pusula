@@ -37,3 +37,15 @@ adb shell am instrument -w -e class com.pusula.app.CampWeatherInstrumentedTest -
 ```
 
 Bu kontroller ekran görüntüsü veya masaüstü kontrolü kullanmadı. Uçtan uca görsel kullanıcı etkileşimi testi olarak değerlendirilmez.
+
+## Ana ekranda bulunduğun yer — 24 Kasım 2026
+
+Mağaza ana ekranında ayrı ve kısa hava kartı vardır. Kullanıcı Konumumu kullan düğmesine bastığında yalnızca yaklaşık konum izni istenir. İzin yoksa otomatik konum isteği/ağ çağrısı yapılmaz; izin verilmişse ana ekran yeniden açıldığında güncel bölge kontrol edilir. İzin verilmezse diğer özellikler kullanılabilir. Konum hizmeti kapalıysa, 15 saniyede konum alınamazsa veya tahmin yüklenemezse açıklama ve yeniden deneme gösterilir. Ayarlardan izin iptali dönüşte kontrol edilir.
+
+LocationManager ağ/fused sağlayıcılarından en fazla 10 dakikalık geçerli konum kullanılır; yoksa tek sonuç beklenir. Koordinat iki ondalık basamağa yuvarlanır. Ekrandan ayrılınca veya uygulama arka plana geçince istek iptal edilir ve dinleyici kaldırılır. Yeni konum isteğinde eski bölgenin kartı temizlenir; hata olduğunda başka bölgenin tahmini gösterilmez. Konum hesabın kayıtlı adresinden alınmaz ve hiçbir hesaba kaydedilmez.
+
+Akış: DeviceLocationRepository → LocalWeatherViewModel → LocalWeatherCard; tahmin için mevcut CampWeatherRepository/Open-Meteo kullanılır. Kamp hava durumu üç günlük ayrıntılarıyla yalnızca kamp detayında kalır. Ana ekran için açık/koyu ve izin isteyen durum önizlemeleri eklenmiştir.
+
+### Konum özelliğinin doğrulaması — 24 Kasım 2026
+
+68 birim testi geçti. Ayrı test emülatöründe dört yeni durum yönetimi testi, yaklaşık konum izni reddi ve Android LocationManager’a enjekte edilen deneme koordinatlarından bölgesel konum alma testi başarılıdır. Kamp hava durumu için altı mevcut cihaz testi de canlı Open-Meteo isteği dahil tekrar geçti (toplam 12 hedefli cihaz testi). Konum testi gerçek kullanıcının veya telefonun konumunu almadı. Debug APK/test APK ve release Kotlin derlemeleri başarılıdır. Kaynak ve imzalı APK sürümü 1.0.4 olarak hazırlandı. Sürüm kaydıyla APK GitHub’a push edilene kadar mevcut Render indirmesi 1.0.3 olarak kalır.

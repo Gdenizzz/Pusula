@@ -1,15 +1,16 @@
 # Veri Güvenliği beyan hazırlığı
 
-Makine tarafından okunabilir yanıtlar `veri-guvenligi.json` dosyasındadır. Bunlar mevcut 1.0.2 kodunun davranışı için hazırlanmıştır; Play Console'a gönderilmemiştir. SDK veya veri davranışı değişirse beyan da değiştirilir. Formun güncel etiketleri hesap sahibi tarafından eşleştirilir.
+Makine tarafından okunabilir yanıtlar `veri-guvenligi.json` dosyasındadır. Bunlar hazırlanan 1.0.4 kodunun davranışı için hazırlanmıştır; Play Console'a gönderilmemiştir. SDK veya veri davranışı değişirse beyan da değiştirilir. Formun güncel etiketleri hesap sahibi tarafından eşleştirilir.
 
 | Veri | Toplanır | Paylaşılır | Kullanım |
 | --- | --- | --- | --- |
 | Ad-soyad, e-posta, Firebase kullanıcı kimliği | Evet, hesap için gerekli | Hayır; adına işleyen hizmet sağlayıcı istisnası | Hesap yönetimi, uygulama işlevi, güvenlik |
 | Sipariş kalemleri ve geçmişi | Evet, kullanıcı sipariş oluşturursa | Hayır | Sipariş takibi |
 | Yönetici eylem kayıtları | Evet, yönetici eylem yaparsa | Hayır | İşlev ve güvenlik |
+| Yaklaşık konum | Evet, isteğe bağlı | Evet, Open-Meteo hava tahmini | Ana ekranda bölgesel hava durumu; yalnızca ekranda geçici gösterim |
 | Teknik IP / bağlantı kimlikleri | Evet | Evet, ihtiyatlı teknik bağlantı beyanı | Firebase güvenliği ve harita/hava/görsel istekleri |
 
-Kullanıcıya ait kesin/ yaklaşık konum Pusula tarafından alınmaz veya IP'den türetilmez. Hava isteğindeki enlem/boylam kamp alanınındır. Kart/banka verisi, cihaz fotoğrafı, rehber ve mikrofon alınmaz. Reklam/Analytics/Crashlytics SDK'sı yoktur. Firebase Authentication güvenlik için IP ve SDK istemci bilgileri işler; bu yüzden “hiç veri toplamıyor” yanıtı verilmez.
+Kesin konum ve arka plan konumu alınmaz. Ana ekranda kullanıcı izin verirse yaklaşık konum alınır, iki ondalık basamağa yuvarlanır ve Open-Meteo’ya HTTPS ile gönderilir. Hesapla ilişkilendirilmez, Firebase/Pusula sunucusunda saklanmaz; koordinatlar önbelleğe eklenmez, tahmin ekran kapanınca temizlenir. Bu yüzden ihtiyatlı olarak isteğe bağlı toplama/paylaşma beyanı hazırlanmıştır. Kamp detayındaki enlem/boylam ise kamp alanınındır. Kart/banka verisi, cihaz fotoğrafı, rehber ve mikrofon alınmaz. Reklam/Analytics/Crashlytics SDK'sı yoktur. Firebase Authentication güvenlik için IP ve SDK istemci bilgileri işler; bu yüzden “hiç veri toplamıyor” yanıtı verilmez.
 
 Aktarım şifrelemesi: release hesap/veri uçları HTTPS kullanır. Hesap açma yöntemi: e-posta ve şifre. Hesap silme hem uygulamada hem web kaynağında bulunur. 24 saatlik erişim engeli kimlik/durum kaydı ve 30 günlük özel geliştirme yedeği saklama sınırı gizlilik sayfasında açıklanır. Sonradan kullanıcı tarafından kaydedilen PDF'ler ve başka cihazların yerel tercihleri uzaktan temizlenemez.
 

@@ -109,3 +109,10 @@ internal object CampWeatherRepository {
     suspend fun cached(location: WeatherLocation) = store.cached(location)
     suspend fun load(location: WeatherLocation, force: Boolean = false) = store.load(location, force)
 }
+
+// Device coordinates never enter the public campsite cache.
+internal suspend fun loadDeviceWeather(location: WeatherLocation): CampWeather = withContext(Dispatchers.IO) {
+    val result = fetchCampWeather(location)
+    currentCoroutineContext().ensureActive()
+    result
+}

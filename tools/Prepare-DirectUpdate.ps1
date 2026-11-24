@@ -11,7 +11,7 @@ $buildTools=Get-ChildItem -LiteralPath (Join-Path $sdkPath 'build-tools') -Direc
 if(-not $buildTools){throw 'Android SDK build-tools not found.'}
 Push-Location $projectRoot
 try {
-    $buildArguments=@('assembleDirect','--console=plain')
+    $buildArguments=@('assembleDirect','--console=plain','-Pkotlin.incremental=false')
     if($Offline){$buildArguments+='--offline'}
     & (Join-Path $projectRoot 'gradlew.bat') @buildArguments
     if($LASTEXITCODE -ne 0){throw 'Direct build failed.'}
@@ -38,7 +38,7 @@ try {
         if($before.versionCode -eq $versionCode -and $before.sha256 -ne $sha256){throw 'APK changed without a versionCode increase.'}
         if($before.signingCertificateSha256 -ne $certMatch.Groups[1].Value){throw 'Do not replace the existing signing identity.'}
     }
-    $sourceRoots=@('app\src\main','app\src\directUpdates','app\src\release')
+    $sourceRoots=@('app\src\main','app\src\debug','app\src\release')
     $sourceFiles=@(foreach($sourceRoot in $sourceRoots){Get-ChildItem -LiteralPath (Join-Path $projectRoot $sourceRoot) -File -Recurse})
     $sourceFiles+=Get-Item -LiteralPath (Join-Path $projectRoot 'app\build.gradle.kts')
     $fingerprintText=($sourceFiles | Sort-Object FullName | ForEach-Object {

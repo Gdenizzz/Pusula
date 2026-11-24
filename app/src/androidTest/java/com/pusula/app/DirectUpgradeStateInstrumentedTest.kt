@@ -20,7 +20,7 @@ class DirectUpgradeStateInstrumentedTest {
             assertEquals(setOf("osm/upgrade-test"), preferences.loadFavorites())
             assertTrue(preferences.loadDarkTheme())
             @Suppress("DEPRECATION")
-            assertEquals(5, context.packageManager.getPackageInfo(context.packageName, 0).versionCode)
+            assertEquals(BuildConfig.VERSION_CODE, context.packageManager.getPackageInfo(context.packageName, 0).versionCode)
             preferences.clearAccount(); preferences.saveDarkTheme(false)
         }
     }

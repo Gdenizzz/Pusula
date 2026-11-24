@@ -1,8 +1,8 @@
 {
   "app": "Pusula",
   "packageName": "com.pusula.app",
-  "releaseVersion": "1.0.3",
-  "preparedAt": "2026-11-23",
+  "releaseVersion": "1.0.4",
+  "preparedAt": "2026-11-24",
   "privacyPolicyUrl": "https://pusula-hesap-servisi.onrender.com/privacy",
   "accountDeletionUrl": "https://pusula-hesap-servisi.onrender.com/delete-account",
   "collectsOrSharesData": true,
@@ -87,11 +87,22 @@
         "Fraud prevention, security and compliance"
       ],
       "note": "Firebase Auth teknik IP bilgisi; harita/hava/görsel sağlayıcılarına ağ isteğinde görünen IP için ihtiyatlı paylaşım beyanı. Reklam kimliği kullanılmaz."
+    },
+    {
+      "category": "Location",
+      "type": "Approximate location",
+      "collected": true,
+      "shared": true,
+      "required": false,
+      "ephemeral": false,
+      "purposes": [
+        "App functionality"
+      ],
+      "note": "Kullanıcı izniyle ana ekrandaki hava durumu; yuvarlanmış bölge koordinatı Open-Meteo’ya HTTPS ile gönderilir. Hesap kimliği eklenmez; Firebase/Render veya diske kaydedilmez. Cihazda kalıcı kayıt ve koordinat önbelleği yoktur. Sağlayıcının teknik veri saklaması için ihtiyatlı, geçici olmayan toplama/paylaşma beyanı. Kesin ve arka plan konumu alınmaz."
     }
   ],
   "notCollectedByApp": [
     "Precise location",
-    "Approximate location inferred by Pusula",
     "Payment card or bank data",
     "Contacts",
     "Photos or videos from the device",

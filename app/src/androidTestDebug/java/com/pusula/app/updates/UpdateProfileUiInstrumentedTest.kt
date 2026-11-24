@@ -40,7 +40,7 @@ class UpdateProfileUiInstrumentedTest {
             while (!control.isClickable && control.parent != null) control = control.parent
             assertTrue(control.performAction(AccessibilityNodeInfo.ACTION_CLICK))
             assertNotNull("Successful manual check was not shown", waitForText("Güncel sürümü kullanıyorsun."))
-            assertNotNull(waitForText("Sürüm 1.0.3"))
+            assertNotNull(waitForText("Sürüm ${com.pusula.app.BuildConfig.VERSION_NAME}"))
         } finally { instrumentation.runOnMainSync { activity.finish() } }
     }
 }

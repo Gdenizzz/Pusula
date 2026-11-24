@@ -21,8 +21,8 @@ android {
         applicationId = "com.pusula.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.3"
+        versionCode = 6
+        versionName = "1.0.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
@@ -51,9 +51,10 @@ android {
         }
     }
     sourceSets {
-        getByName("debug").java.srcDir("src/directUpdates/java")
-        getByName("direct").java.srcDir("src/directUpdates/java")
+        getByName("direct").java.srcDir("src/debug/java")
         getByName("direct").manifest.srcFile("src/release/AndroidManifest.xml")
+        // External updater tests belong only to the builds that include the updater.
+        maybeCreate("androidTestDirect").java.srcDir("src/androidTestDebug/java")
     }
 }
 dependencies {
