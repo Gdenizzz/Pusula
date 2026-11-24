@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import com.pusula.app.ui.weather.WeatherIndicatorContent
 import com.pusula.app.presentation.LocalWeatherState
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
@@ -40,19 +41,19 @@ class UiLayoutInstrumentedTest {
     private fun activity(): MainActivity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
 
     @OptIn(ExperimentalMaterial3Api::class)
-    @Test fun weatherCardAndSystemIconsFollowTheAppTheme() {
+    @Test fun weatherHeaderAndSystemIconsFollowTheAppTheme() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("uiLayoutProbe") == "true")
         val automation = instrumentation.uiAutomation
         val activity = activity()
         try {
             for (dark in listOf(false, true)) {
-                var cardHeight = 0
+                var indicatorHeight = 0
                 instrumentation.runOnMainSync { activity.setContent { PusulaTheme(dark) {
                     Scaffold(containerColor = MaterialTheme.colorScheme.background,
-                        topBar = { CenterAlignedTopAppBar(title = { PusulaBrand() }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) },
+                        topBar = { CenterAlignedTopAppBar(title = { PusulaBrand() }, actions = { Box(Modifier.onGloballyPositioned { indicatorHeight = it.size.height }) { WeatherIndicatorContent(LocalWeatherState(weather = PreviewFixtures.weather), true, {}) } }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) },
                         bottomBar = { PusulaNavigationBar(0) {} }) { padding ->
                         LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            item { Box(Modifier.onGloballyPositioned { cardHeight = it.size.height }) { LocalWeatherContent(LocalWeatherState(weather = PreviewFixtures.weather), true, {}, {}) } }
+                            item { Text("Mağaza") }
                             item { OutdoorHero("Rotan doğa olsun.", "Kamp için ihtiyacın olan her şey bir arada.") }
                         }
                     }
@@ -62,7 +63,7 @@ class UiLayoutInstrumentedTest {
                     val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
                     assertEquals(!dark, controller.isAppearanceLightStatusBars)
                     assertEquals(!dark, controller.isAppearanceLightNavigationBars)
-                    assertTrue("Weather card became too tall", cardHeight > 0 && cardHeight < 310 * activity.resources.displayMetrics.density)
+                    assertTrue("Weather indicator must stay in the app bar", indicatorHeight >= 48 * activity.resources.displayMetrics.density && indicatorHeight <= 64 * activity.resources.displayMetrics.density)
                 }
                 save(if (dark) "weather-dark" else "weather-light")
             }

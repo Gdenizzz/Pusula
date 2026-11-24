@@ -1,4 +1,6 @@
-package com.pusula.app
+package com.pusula.app.ui.favorites
+
+import com.pusula.app.Heading
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope
@@ -14,7 +16,7 @@ internal fun LazyListScope.favoriteCampItems(
 ) {
     val selected = camps.distinctBy { it.id }.filter { it.id in favorites || it.name in favorites }
     item {
-        Heading("Favorilerim", "Kaydettiğin kamp alanlarını bir arada bul.")
+        Heading("Kamp alanları", "Kaydettiğin kamp alanlarını bir arada bul.")
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp))
     }
     if (selected.isEmpty() && !loading) item {

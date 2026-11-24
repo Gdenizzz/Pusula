@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "packageName": "com.pusula.app",
-  "versionCode": 7,
-  "versionName": "1.0.5",
+  "versionCode": 8,
+  "versionName": "1.0.6",
   "minSdk": 26,
   "downloadUrl": "https://pusula-hesap-servisi.onrender.com/downloads/pusula.apk",
-  "sha256": "e8a3be603dcf47a617ad7e61fba8a0c45a5c6d91013186a60c7ee681eb09b437",
+  "sha256": "ddeeaf5b6dfed425df547d37b4169054fdeff7663ceb6709a725f8d5dc9985a7",
   "signingCertificateSha256": "df7109d63095e407f0f6888d1c9b6d73abe7ae93a055824cf4ef15496c8331d5",
-  "sizeBytes": 11937990,
+  "sizeBytes": 11954322,
   "releaseNotes": [
-    "Hava durumu kartı yenilendi.",
-    "Açık temada saat ve bildirim simgeleri düzeltildi.",
-    "Klavye açıldığında oluşan boşluk giderildi."
+    "Ürün favorileri ve ayrı ürün/kamp seçenekleri eklendi.",
+    "Hava durumu üst panelin sağına taşındı.",
+    "Arayüz dosyaları düzenlendi."
   ],
-  "publishedAt": "2026-11-24T08:21:10.1925983Z",
-  "androidSourceTreeSha256": "e28b59c27a69cdb1f7791dcdf13b1adb71b4b0ac82575594d280ae061a14b463"
+  "publishedAt": "2026-11-24T10:50:33.0230345Z",
+  "androidSourceTreeSha256": "820031deae7f7378ad5694f32fcbaa931a96d6d2fe8f84d12e05ff1ba356004d"
 }

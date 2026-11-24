@@ -12,9 +12,10 @@ class LocalAccountDeletionInstrumentedTest {
         val b = LocalPreferences(context, "deletion-test-b")
         val themeBefore = a.loadDarkTheme()
         try {
-            a.saveCart(mapOf("tent" to 2)); a.saveFavorites(setOf("camp-a")); a.saveReadOrderNotifications(setOf("order-a"))
-            b.saveCart(mapOf("cup" to 1)); b.saveFavorites(setOf("camp-b"))
+            a.saveProductFavorites(setOf("tent")); a.saveCart(mapOf("tent" to 2)); a.saveFavorites(setOf("camp-a")); a.saveReadOrderNotifications(setOf("order-a"))
+            b.saveProductFavorites(setOf("cup")); b.saveCart(mapOf("cup" to 1)); b.saveFavorites(setOf("camp-b"))
             a.clearAccount()
+            assertTrue(a.loadProductFavorites().isEmpty()); assertEquals(setOf("cup"), b.loadProductFavorites())
             assertTrue(a.loadCart().isEmpty()); assertTrue(a.loadFavorites().isEmpty()); assertTrue(a.loadReadOrderNotifications().isEmpty())
             assertEquals(mapOf("cup" to 1), b.loadCart()); assertEquals(setOf("camp-b"), b.loadFavorites())
             assertEquals(themeBefore, a.loadDarkTheme())

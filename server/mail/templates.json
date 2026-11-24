@@ -1,0 +1,23 @@
+{
+  "verifyEmailTemplate": {
+    "subject": "Pusula · E-posta adresini doğrula",
+    "senderDisplayName": "Pusula",
+    "replyTo": "carsieticaret@gmail.com",
+    "bodyFormat": "HTML",
+    "file": "verifyEmailTemplate.html"
+  },
+  "resetPasswordTemplate": {
+    "subject": "Pusula · Şifreni yenile",
+    "senderDisplayName": "Pusula",
+    "replyTo": "carsieticaret@gmail.com",
+    "bodyFormat": "HTML",
+    "file": "resetPasswordTemplate.html"
+  },
+  "changeEmailTemplate": {
+    "subject": "Pusula · E-posta adresin değiştirildi",
+    "senderDisplayName": "Pusula",
+    "replyTo": "carsieticaret@gmail.com",
+    "bodyFormat": "HTML",
+    "file": "changeEmailTemplate.html"
+  }
+}

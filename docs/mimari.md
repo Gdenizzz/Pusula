@@ -39,3 +39,9 @@ Arayüzdeki açık onay/yeniden şifre doğrulaması `AuthController.deleteAccou
 ## Dağıtım kanalı ve güncelleme
 
 `src/directUpdates` yalnızca direct/debug derlemelerindedir; repository ve ViewModel ile sürüm kontrolü yapar. `src/release` mağaza sürümü için aynı arayüz bağlantı noktasının ağ/indirme içermeyen uygulamasını sağlar. Bu ayrım çalışma zamanı bayrağı yerine derleme kaynaklarıyla yapılır. HTTP dağıtımı `server/src/updates.js` içindedir; APK dosyası hash/boyut doğrulamasından sonra sunulur. Ayrıntılar `docs/guncellemeler.md` içindedir.
+
+## Ürün favorileri ve kısa hava göstergesi — 1.0.6
+
+CustomerViewModel ürün favorilerini productFavorites durumunda tutar; UserPreferencesRepository üzerinden ayrı favorite_products_UID anahtarına yazar. Kamp kayıtlarının eski favorite_camps_UID anahtarı korunur. Hesap değişiminde iki küme birlikte değiştirilir; misafir işlem yapamaz; kalıcı hesap silmede iki kayıt türü de temizlenir. Satıştan kaldırılma veya ağ hatası tek başına ürün favorisini silmez.
+
+ui/favorites altında ortak ürün kalbi, kategori seçimleri ve ürün/kamp favori içeriği bulunur. ui/store/ProductCards aynı ürün kartını mağazada ve favorilerde kullanır. MainActivity yalnızca durum bağlama ve gezinmeyi yapar. ui/weather üst panelin kısa göstergesini ve izin/yenileme penceresini içerir; LocationRepository ve LocalWeatherViewModel veri/durum sorumluluğunu korur. SMTP/e-posta ayarı Android ekranlarına taşınmaz; server/mail tasarımları ve yerel yapılandırma aracı ayrıdır.

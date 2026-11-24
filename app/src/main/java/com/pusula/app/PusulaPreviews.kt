@@ -1,8 +1,12 @@
 package com.pusula.app
 
+import com.pusula.app.ui.favorites.favoriteCampItems
+import com.pusula.app.ui.favorites.favoriteCategories
+import com.pusula.app.ui.favorites.favoriteProductItems
 import com.pusula.app.ui.store.storeItems
 import com.pusula.app.ui.store.productDetailItems
 
+import com.pusula.app.ui.weather.WeatherIndicatorContent
 import android.content.res.Configuration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -255,10 +259,23 @@ private val previewAccount = Account("preview-customer", "ornek@example.com", "�
 }
 
 @Preview(name = "Bulunduğum yerde hava · Açık", group = "04 · Kamp alanları", showBackground = true)
-@Composable private fun LocalWeatherLightPreview() { PreviewScreen(dark = false) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}, {}) } } }
+@Composable private fun LocalWeatherLightPreview() { PreviewScreen(dark = false) { item { WeatherIndicatorContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}) } } }
 
 @Preview(name = "Bulunduğum yerde hava · Koyu", group = "04 · Kamp alanları", showBackground = true)
-@Composable private fun LocalWeatherDarkPreview() { PreviewScreen(dark = true) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}, {}) } } }
+@Composable private fun LocalWeatherDarkPreview() { PreviewScreen(dark = true) { item { WeatherIndicatorContent(com.pusula.app.presentation.LocalWeatherState(weather = PreviewFixtures.weather), true, {}) } } }
 
 @Preview(name = "Konum izni · Hava durumu", group = "04 · Kamp alanları", showBackground = true)
-@Composable private fun LocalWeatherPermissionPreview() { PreviewScreen(dark = false) { item { LocalWeatherContent(com.pusula.app.presentation.LocalWeatherState(), false, {}, {}) } } }
+@Composable private fun LocalWeatherPermissionPreview() { PreviewScreen(dark = false) { item { WeatherIndicatorContent(com.pusula.app.presentation.LocalWeatherState(), false, {}) } } }
+
+@Preview(name = "Favori ürünler · Açık", group = "03 · Favoriler", showBackground = true)
+@Composable private fun FavoriteProductsLightPreview() { FavoriteProductsPreview(false) }
+
+@Preview(name = "Favori ürünler · Koyu", group = "03 · Favoriler", showBackground = true)
+@Composable private fun FavoriteProductsDarkPreview() { FavoriteProductsPreview(true) }
+
+@Composable private fun FavoriteProductsPreview(dark: Boolean) {
+    PreviewScreen(dark = dark, selectedTab = 2) {
+        favoriteCategories(0) {}
+        favoriteProductItems(DemoCatalog.products, setOf(DemoCatalog.products.first().id), false, {}, {}, {})
+    }
+}

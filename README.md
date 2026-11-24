@@ -50,7 +50,7 @@ Bu README'nin bulunduğu kök `Pusula` klasörünü açın. `app/build` altında
 ./gradlew.bat assembleRelease bundleRelease --console=plain
 ```
 
-Kaynak sürüm **1.0.5**, `versionCode=7`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
+Kaynak sürüm **1.0.6**, `versionCode=8`. Telefon için imzalı paket `server/releases/pusula.apk` konumundadır. Mağaza paketi ayrıca derlenir; Play Store için APK `app/build/outputs/apk/release/app-release.apk`, AAB `app/build/outputs/bundle/release/app-release.aab` altında oluşur. Anahtar ve şifre ayarları yalnızca Git dışında `secrets/` klasöründedir. Bu dosyaları birlikte özel olarak yedekleyin; paylaşım paketine koymayın. İlk anahtar var ise kurulum betiği onu değiştirmez.
 
 Telefon için güncelleme özellikli imzalı APK, `tools/Prepare-DirectUpdate.ps1` ile `direct` derlemesinden hazırlanır. [İndir](https://pusula-hesap-servisi.onrender.com/download). Mağaza AAB dosyasında dış güncelleme kodu bulunmaz.
 
@@ -99,3 +99,9 @@ Mağaza ana ekranında isteğe bağlı yaklaşık konum hava kartı vardır; kam
 ## 1.0.5 arayüz düzeltmeleri
 
 Ana ekrandaki hava kartı daha kısa, açık/koyu tema ile uyumlu mavi yüzey ve simgeli hava koşuluyla gösterilir. Yenileme 48 dp erişilebilir simge düğmesidir; rüzgâr/yağış değerleri Türkçe sayı biçimindedir. Kampın üç günlük tahmini detay sayfasında kalır. Sistem saati ve bildirim simgelerinin açık/koyu rengi uygulama temasını izler. Scaffold boşluğu tüketilerek klavye yüksekliği bir kez uygulanır; kullanıcı ve yönetici alt menüleri klavye açıkken gizlenir. İki normal kullanıcı test hesabı için erişim bilgileri yalnızca Git dışında secrets/manual-test-access.json dosyasındadır.
+
+## 1.0.6 — Ürün/kamp favorileri ve üst hava göstergesi
+
+Ürün kartı ve detayındaki kalp, ürünü o hesabın ürün favorilerine ekler/çıkarır. Favorilerim altında Ürünler ve Kamp alanları ayrı seçimlerdir. Eski kamp kayıtları korunur; iki tür farklı yerel anahtarlarda kullanıcı UID’sine göre saklanır ve hesap silmede temizlenir. Satıştan kaldırılan ürünün favori kimliği veri yüklenemedi diye silinmez. Büyük hava kartı kaldırılmıştır; sıcaklık ve kısa koşul simgesi üst panelin sağındadır. İzin/yenileme/hata seçenekleri göstergeye dokununca açılır; kampın üç günlük tahmini kendi detayında kalır.
+
+Değişen UI bileşenleri ui/favorites, ui/store ve ui/weather paketlerindedir; hesap durumu CustomerViewModel, kalıcılık UserPreferencesRepository üzerinden yönetilir. Firebase varsayılan e-posta gönderimi Türkçe/Pusula gönderen adıyla ayarlandı; özel logolu HTML gövde Firebase tarafından etkinleştirilmedi. Hazır şablonlar ve doğrulama aracı server/mail ve server/scripts/configure-auth-emails.js içindedir; ücretli SMTP veya yeni sunucu eklenmedi.

@@ -2,6 +2,10 @@ package com.pusula.app
 
 import android.os.Bundle
 import com.pusula.app.updates.AppUpdatePrompt
+import com.pusula.app.ui.favorites.favoriteCampItems
+import com.pusula.app.ui.favorites.favoriteCategories
+import com.pusula.app.ui.favorites.favoriteProductItems
+import com.pusula.app.ui.weather.LocalWeatherIndicator
 import com.pusula.app.ui.store.storeItems
 import com.pusula.app.ui.store.productDetailItems
 import kotlinx.coroutines.launch
@@ -64,6 +68,8 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
     LaunchedEffect(currentUid) { customer.bindAccount(currentUid) }
     val cart = if (customerState.uid == currentUid) customerState.cart else emptyMap()
     val favorites = if (customerState.uid == currentUid) customerState.favorites else emptySet()
+    val productFavorites = if (customerState.uid == currentUid) customerState.productFavorites else emptySet()
+    var favoriteCategory by rememberSaveable { mutableIntStateOf(0) }
     val dark = customerState.dark
     var authMode by remember { mutableStateOf("login") }
     var showOrders by rememberSaveable { mutableStateOf(false) }
@@ -115,6 +121,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
     }
     LaunchedEffect(authController.account?.uid) {
         favoritesOnly = false
+        favoriteCategory = 0
         campQuery = ""
         checkout = false
         showOrders = false
@@ -173,11 +180,12 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = { CenterAlignedTopAppBar(
                 title = { TextButton(onClick = { goHome() }) { PusulaBrand() } },
+                actions = { LocalWeatherIndicator() },
                 navigationIcon = {
                     if (showOrders || selectedProduct != null || selectedCamp != null) NavigationArrow {
                         when {
                             showOrders -> { showOrders = false; tab = 4 }
-                            selectedProduct != null -> { selectedProduct = null; tab = 0 }
+                            selectedProduct != null -> { selectedProduct = null }
                             else -> selectedCamp = null
                         }
                     }
@@ -192,7 +200,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
             }
         ) { padding ->
             LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item { Text(when { showOrders -> "Siparişlerim"; tab == 1 -> "Kamp rotaları"; tab == 2 -> "Favori kamp alanlarım"; tab == 3 -> "Kamp hazırlığım"; tab == 4 -> "Hesabım"; catalog.confirmed -> "Mağaza • Güncel ürünler"; else -> "Mağaza • Veriler yükleniyor" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+                item { Text(when { showOrders -> "Siparişlerim"; tab == 1 -> "Kamp rotaları"; tab == 2 -> "Favorilerim"; tab == 3 -> "Kamp hazırlığım"; tab == 4 -> "Hesabım"; catalog.confirmed -> "Mağaza • Güncel ürünler"; else -> "Mağaza • Veriler yükleniyor" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
                 if (catalog.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 catalog.error?.let { error -> item {
                     InfoCard("Mağazaya bağlanılamadı", error)
@@ -207,7 +215,7 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                         if (product == null) {
                             item { InfoCard("Ürün artık gösterilemiyor", "Ürün satıştan kaldırılmış olabilir. Mağazaya dönerek güncel ürünleri inceleyebilirsin.") }
                         } else {
-                        productDetailItems(product, cart[product.id] ?: 0) { changeQuantity(product, (cart[product.id] ?: 0) + 1) }
+                        productDetailItems(product, cart[product.id] ?: 0, product.id in productFavorites, { customer.toggleProductFavorite(product.id) }) { changeQuantity(product, (cart[product.id] ?: 0) + 1) }
                         }
                     }
                     selectedCamp != null -> {
@@ -217,10 +225,9 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                         }
                     }
                     tab == 0 -> {
-                        item(key = "local-weather") { LocalWeatherCard() }
                         storeItems(catalog.products, catalog.loading, catalog.error, query, category,
                             onQueryChange = { query = it }, onCategoryChange = { category = it },
-                            onSelectProduct = { selectedProduct = it })
+                            onSelectProduct = { selectedProduct = it }, favoriteProductIds = productFavorites, onToggleProductFavorite = customer::toggleProductFavorite)
                     }
                     tab == 1 -> {
                         val camps = mapCamps.filter { camp ->
@@ -234,16 +241,22 @@ fun PusulaApp(session: SessionViewModel, customer: CustomerViewModel) {
                             onToggleFavorite = ::toggleFavorite, onSelect = { selectedCamp = it }, onRefresh = { campAttempt++ })
                     }
                     tab == 2 -> {
-                        favoriteCampItems(campFeed.allCamps, favorites, campsLoading,
-                            onSelect = { selectedCamp = it }, onToggle = { toggleFavorite(it) }, onExplore = { tab = 1 })
-                        campsError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+                        favoriteCategories(favoriteCategory) { favoriteCategory = it }
+                        if (favoriteCategory == 0) {
+                            favoriteProductItems(catalog.products, productFavorites, catalog.loading,
+                                onSelect = { selectedProduct = it }, onToggle = customer::toggleProductFavorite, onStore = { tab = 0 })
+                        } else {
+                            favoriteCampItems(campFeed.allCamps, favorites, campsLoading,
+                                onSelect = { selectedCamp = it }, onToggle = { toggleFavorite(it) }, onExplore = { tab = 1 })
+                            campsError?.let { item { Text(it, color = MaterialTheme.colorScheme.error) } }
+                        }
                     }
                     tab == 3 -> {
                         cartItems(catalog.products, cart, catalog.confirmed, orders.busy, orders.error,
                             onQuantity = ::changeQuantity, onCheckout = { checkout = true }, onStore = { tab = 0 })
                     }
                     else -> {
-                        profileItems(favorites.size, cart.values.sum(), dark,
+                        profileItems(favorites.size + productFavorites.size, cart.values.sum(), dark,
                             onDarkChange = { customer.setDarkTheme(it) },
                             onOrders = { showOrders = true }, onFavorites = { tab = 2 }) {
                             AuthPanel(authController, authMode, isAdmin = false) { authMode = it }

@@ -53,3 +53,7 @@ Akış: DeviceLocationRepository → LocalWeatherViewModel → LocalWeatherCard;
 ### 1.0.5 görünüm düzenlemesi
 
 Ana ekran kartındaki uzun açıklama ve büyük yenileme düğmesi, kısa kaynak/saat satırı ve simge düğmesiyle değiştirildi. Hava simgesi, sıcaklık, durum ve iki ayrı rüzgâr/yağış alanı gösterilir. Tüm sayılar Türkçe ondalık biçimindedir. Konum izin ve veri kullanım davranışı değişmedi.
+
+### 1.0.6 üst panel yerleşimi
+
+Ana sayfadaki büyük kart kaldırıldı. Kullanıcının yaklaşık bölgesi için sıcaklık, hava simgesi ve kısa durum üst çubuğun sağında gösterilir. Göstergeye dokunmak konum izni, hata ve yenileme işlemlerini açar. Giriş formunda ayrı bir hava kartı bulunmaz. Kamp detayındaki tahmin her zaman kampın koordinatlarıyla çalışır. Yeni kod ui/weather altında toplandı. Konum izinleri ve saklama davranışı değişmedi.

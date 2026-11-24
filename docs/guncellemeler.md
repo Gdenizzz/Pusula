@@ -53,3 +53,9 @@ Güncelleme kodu standart app/src/debug/java/com/pusula/app/updates klasöründe
 ## 1.0.5 — 24 Kasım 2026
 
 Hava kartı, uygulama temasına göre sistem simgeleri ve IME boşlukları düzeltildi. 68 birim testi ve 12 hedefli cihaz testi (iki arayüz, dört yerel hava durum yönetimi, altı kamp hava testi) başarılı. Arayüz testleri ayrıca 1080×2400 telefon görünümünde tekrar geçti. Açık/koyu kart görselleri, durum çubuğu simge kontrastı ve klavye üst sınırı yalnızca ayrı test emülatöründe kontrol edildi. Android lint: 0 hata, 12 mevcut uyarı. İmzalı direct APK aynı sertifikayla sürüm kodu 7 olarak hazırlandı. İnceleme/test parolaları APK ve Git dışında tutulur.
+
+## 1.0.6 doğrulaması — 24 Kasım 2026
+
+72 Android birim testi ve 49 Node.js testi geçti. Ayrı test emülatöründe sekiz hedefli cihaz testi; ürün kalbine dokunmanın kartı açmaması, favorinin yeniden yüklenmesi, ürün/kamp seçenekleri, hesap temizliği, üst panel hava göstergesi, açık/koyu sistem simgeleri ve klavye yerleşimini kapsar. Son dosya taşımasından sonra ürün favorisi ve hesap temizliği iki testi yeniden geçti. Debug APK, release Kotlin ve imzalı direct derlemeleri başarılıdır; lint sıfır hata ve 12 mevcut uyarıdır. Görseller yalnızca ayrı test emülatöründe örnek verilerle incelendi.
+
+Firebase e-posta ayarları API geri okumasıyla Türkçe dil / Pusula gönderen adı olarak doğrulandı. Özel HTML/logo gövdesi etkin diye işaretlenmedi; sağlayıcının kısıtı server/mail/README.md içindedir. Kimseye test e-postası gönderilmedi, yeni hizmet/ücretli plan eklenmedi. İmzalı APK önceki sürümün aynı sertifikasıyla sürüm kodu 8 olarak hazırlanmıştır.

@@ -13,6 +13,7 @@ data class CustomerUiState(
     val uid: String? = null,
     val cart: Map<String, Int> = emptyMap(),
     val favorites: Set<String> = emptySet(),
+    val productFavorites: Set<String> = emptySet(),
     val dark: Boolean = false
 )
 
@@ -25,7 +26,8 @@ class CustomerViewModel(private val repository: UserPreferencesRepository) : Vie
         if (state.value.uid == uid) return
         mutableState.value = state.value.copy(uid = uid,
             cart = if (uid == null) emptyMap() else repository.loadCart(uid).toMap(),
-            favorites = if (uid == null) emptySet() else repository.loadFavorites(uid).toSet())
+            favorites = if (uid == null) emptySet() else repository.loadFavorites(uid).toSet(),
+            productFavorites = if (uid == null) emptySet() else repository.loadProductFavorites(uid).toSet())
     }
 
     fun changeQuantity(product: Product, requested: Int): Int {
@@ -63,6 +65,14 @@ class CustomerViewModel(private val repository: UserPreferencesRepository) : Vie
         val favorites = if (isFavorite) current.favorites - camp.id - camp.name else current.favorites + camp.id
         repository.saveFavorites(current.uid, favorites)
         mutableState.value = current.copy(favorites = favorites)
+    }
+
+    fun toggleProductFavorite(productId: String) {
+        val current = state.value
+        if (current.uid == null || productId.isBlank()) return
+        val selected = if (productId in current.productFavorites) current.productFavorites - productId else current.productFavorites + productId
+        repository.saveProductFavorites(current.uid, selected)
+        mutableState.value = current.copy(productFavorites = selected)
     }
 
     fun setDarkTheme(dark: Boolean) {

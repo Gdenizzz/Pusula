@@ -45,9 +45,9 @@ internal fun LazyListScope.profileItems(favoritesCount: Int, cartCount: Int, dar
                             Card(Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text("Kamp hazırlığım", style = MaterialTheme.typography.titleMedium)
-                                    Text("${favoritesCount} favori kamp alanı · ${cartCount} ürün sepette")
+                                    Text("${favoritesCount} favori kayıt · ${cartCount} ürün sepette")
                                     Button(onClick = { onOrders() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Siparişlerim →") }
-                                    OutlinedButton(onClick = { onFavorites() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favori kamp alanlarım →") }
+                                    OutlinedButton(onClick = { onFavorites() }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Favorilerim →") }
                                 }
                             }
                         }

@@ -8,11 +8,14 @@ class CustomerViewModelTest {
     private class MemoryPreferences : UserPreferencesRepository {
         val carts = mutableMapOf<String?, Map<String, Int>>()
         val favorites = mutableMapOf<String?, Set<String>>()
+        val productFavorites = mutableMapOf<String?, Set<String>>()
         var dark = false
         override fun loadCart(uid: String?) = carts[uid].orEmpty()
         override fun saveCart(uid: String?, cart: Map<String, Int>) { carts[uid] = cart.toMap() }
         override fun loadFavorites(uid: String?) = favorites[uid].orEmpty()
         override fun saveFavorites(uid: String?, favorites: Set<String>) { this.favorites[uid] = favorites.toSet() }
+        override fun loadProductFavorites(uid: String?) = productFavorites[uid].orEmpty()
+        override fun saveProductFavorites(uid: String?, favorites: Set<String>) { productFavorites[uid] = favorites.toSet() }
         override fun loadDarkTheme() = dark
         override fun saveDarkTheme(dark: Boolean) { this.dark = dark }
     }
@@ -91,5 +94,40 @@ class CustomerViewModelTest {
         repository.carts["alice"] = emptyMap()
         vm.bindAccount("alice")
         assertEquals(mapOf(product.id to 2), vm.state.value.cart)
+    }
+
+    @Test fun productFavoritesAreIndependentFromCampFavoritesAndCart() {
+        val storage = MemoryPreferences(); val vm = CustomerViewModel(storage); vm.bindAccount("alice")
+        vm.toggleFavorite(camp); vm.changeQuantity(product, 1); vm.toggleProductFavorite(product.id)
+        assertEquals(setOf(product.id), vm.state.value.productFavorites)
+        assertEquals(setOf(camp.id), vm.state.value.favorites)
+        assertEquals(mapOf(product.id to 1), vm.state.value.cart)
+        vm.toggleProductFavorite(product.id)
+        assertTrue(vm.state.value.productFavorites.isEmpty()); assertEquals(setOf(camp.id), vm.state.value.favorites)
+    }
+
+    @Test fun productFavoritesAreRestoredAndIsolatedAcrossAccountsAndLogout() {
+        val storage = MemoryPreferences(); val vm = CustomerViewModel(storage); vm.bindAccount("alice")
+        vm.toggleProductFavorite(product.id); vm.bindAccount("bob")
+        assertTrue(vm.state.value.productFavorites.isEmpty())
+        vm.toggleProductFavorite("another-product"); vm.bindAccount(null)
+        assertTrue(vm.state.value.productFavorites.isEmpty())
+        vm.bindAccount("alice"); assertEquals(setOf(product.id), vm.state.value.productFavorites)
+        val reopened = CustomerViewModel(storage); reopened.bindAccount("bob")
+        assertEquals(setOf("another-product"), reopened.state.value.productFavorites)
+    }
+
+    @Test fun guestsAndBlankIdsCannotSaveProductFavorites() {
+        val storage = MemoryPreferences(); val vm = CustomerViewModel(storage)
+        vm.toggleProductFavorite(product.id); assertTrue(storage.productFavorites.isEmpty())
+        vm.bindAccount("alice"); vm.toggleProductFavorite(" ")
+        assertTrue(vm.state.value.productFavorites.isEmpty()); assertTrue(storage.productFavorites.isEmpty())
+    }
+
+    @Test fun catalogFailuresAndRemovedProductsDoNotEraseSavedFavorites() {
+        val vm = CustomerViewModel(MemoryPreferences()); vm.bindAccount("alice"); vm.toggleProductFavorite(product.id)
+        vm.reconcileCatalog(emptyList(), false, "offline")
+        vm.reconcileCatalog(emptyList(), true, null)
+        assertEquals(setOf(product.id), vm.state.value.productFavorites)
     }
 }
