@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-18T00:36:30.984Z",
+  "capturedAt": "2026-11-25T07:24:38.091Z",
   "accounts": [
     {
       "uid": "demo-user-001",
@@ -32,6 +32,20 @@
     {
       "uid": "demo-user-005",
       "email": "demo-user-005@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-006",
+      "email": "demo-user-006@example.invalid",
+      "displayName": "Örnek Kullanıcı",
+      "emailVerified": false,
+      "disabled": true
+    },
+    {
+      "uid": "demo-user-008",
+      "email": "demo-user-008@example.invalid",
       "displayName": "Örnek Kullanıcı",
       "emailVerified": false,
       "disabled": true

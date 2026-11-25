@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <title>Pusula — pusula halkası içinde kamp çadırı</title>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#142E2C"/>
+  <path d="M81,54 A27,27 0,1 0,27,54 A27,27 0,1 0,81,54 Z" fill="none" stroke="#F4EAD5" stroke-width="2.6"/>
+  <path d="M54,27 L54,32 M54,76 L54,81 M27,54 L32,54 M76,54 L81,54" fill="none" stroke="#F4EAD5" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M54,21 L50.8,26.2 L57.2,26.2 Z" fill="#F1A46E"/>
+  <path d="M54,37 L37,67 L71,67 Z M54,49 L45,67 L63,67 Z" fill="#F1A46E" fill-rule="evenodd"/>
+  <path d="M54,37 L71,67 L63,67 L54,49 Z" fill="#D58251"/>
+</svg>

@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "packageName": "com.pusula.app",
-  "versionCode": 9,
-  "versionName": "1.0.7",
+  "versionCode": 10,
+  "versionName": "1.0.8",
   "minSdk": 26,
   "downloadUrl": "https://pusula-hesap-servisi.onrender.com/downloads/pusula.apk",
-  "sha256": "b590edfc63082d5270d44759bf80e3358c749560218ef68d64817ad8abd7f082",
+  "sha256": "92d3bf4ad48f2163d534efcef4386000a202c3d3d9a25d8c03918c304d8eec17",
   "signingCertificateSha256": "df7109d63095e407f0f6888d1c9b6d73abe7ae93a055824cf4ef15496c8331d5",
-  "sizeBytes": 11957478,
+  "sizeBytes": 14858678,
   "releaseNotes": [
-    "Keşfet ekranı harita odaklı yenilendi.",
-    "Favori kalpleri kırmızı ve animasyonlu yapıldı.",
-    "Tema, kartlar ve harita araçları sadeleştirildi."
+    "Fotoğraflı kamp başlığı ve yeni açık/koyu tema eklendi.",
+    "Ürün kartları ve favori görünümü yenilendi.",
+    "Harita ve üst hava göstergesi korundu."
   ],
-  "publishedAt": "2026-11-24T11:21:54.4914059Z",
-  "androidSourceTreeSha256": "a3fe17dfe6934ee459d4bc357988df88d5ddfe9e75b97e2d04f6764e92678ffe"
+  "publishedAt": "2026-11-25T07:27:13.2088226Z",
+  "androidSourceTreeSha256": "5ecac2c359038507008df0a44147df9f60cb714bb99b6db07ae2c6867de8501a"
 }

@@ -1,8 +1,8 @@
 {
   "app": "Pusula",
   "packageName": "com.pusula.app",
-  "releaseVersion": "1.0.7",
-  "preparedAt": "2026-11-24",
+  "releaseVersion": "1.0.8",
+  "preparedAt": "2026-11-25",
   "privacyPolicyUrl": "https://pusula-hesap-servisi.onrender.com/privacy",
   "accountDeletionUrl": "https://pusula-hesap-servisi.onrender.com/delete-account",
   "collectsOrSharesData": true,

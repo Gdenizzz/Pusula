@@ -38,7 +38,7 @@ Arayüzdeki açık onay/yeniden şifre doğrulaması `AuthController.deleteAccou
 
 ## Dağıtım kanalı ve güncelleme
 
-`src/directUpdates` yalnızca direct/debug derlemelerindedir; repository ve ViewModel ile sürüm kontrolü yapar. `src/release` mağaza sürümü için aynı arayüz bağlantı noktasının ağ/indirme içermeyen uygulamasını sağlar. Bu ayrım çalışma zamanı bayrağı yerine derleme kaynaklarıyla yapılır. HTTP dağıtımı `server/src/updates.js` içindedir; APK dosyası hash/boyut doğrulamasından sonra sunulur. Ayrıntılar `docs/guncellemeler.md` içindedir.
+`app/src/debug/java/com/pusula/app/updates` yalnızca direct/debug derlemelerindedir; repository ve ViewModel ile sürüm kontrolü yapar. `src/release` mağaza sürümü için aynı arayüz bağlantı noktasının ağ/indirme içermeyen uygulamasını sağlar. Bu ayrım çalışma zamanı bayrağı yerine derleme kaynaklarıyla yapılır. HTTP dağıtımı `server/src/updates.js` içindedir; APK dosyası hash/boyut doğrulamasından sonra sunulur. Ayrıntılar `docs/guncellemeler.md` içindedir.
 
 ## Ürün favorileri ve kısa hava göstergesi — 1.0.6
 

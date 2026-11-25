@@ -13,9 +13,10 @@ class DirectUpgradeStateInstrumentedTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = LocalPreferences(context, "upgrade-test-user")
         if (phase == "seed") {
-            preferences.saveCart(mapOf("tent" to 2)); preferences.saveFavorites(setOf("osm/upgrade-test")); preferences.saveDarkTheme(true)
+            preferences.saveProductFavorites(setOf("tent")); preferences.saveCart(mapOf("tent" to 2)); preferences.saveFavorites(setOf("osm/upgrade-test")); preferences.saveDarkTheme(true)
             assertTrue(context.getSharedPreferences("pusula_preferences", 0).edit().putBoolean("upgrade_seed_written", true).commit())
         } else {
+            assertEquals(setOf("tent"), preferences.loadProductFavorites())
             assertEquals(mapOf("tent" to 2), preferences.loadCart())
             assertEquals(setOf("osm/upgrade-test"), preferences.loadFavorites())
             assertTrue(preferences.loadDarkTheme())

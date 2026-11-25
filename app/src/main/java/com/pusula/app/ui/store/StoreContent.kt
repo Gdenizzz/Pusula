@@ -19,9 +19,9 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.storeItems(
     onSelectProduct: (String) -> Unit, favoriteProductIds: Set<String> = emptySet(), onToggleProductFavorite: (String) -> Unit = {}
 ) {
     item { OutdoorHero("Rotan doğa olsun.", "Kamp için ihtiyacın olan her şey bir arada.", compact = true) }
-    item { OutlinedTextField(value = query, onValueChange = { onQueryChange(it) }, label = { Text("Ürün ara") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface), modifier = Modifier.fillMaxWidth()) }
+    item { OutlinedTextField(value = query, onValueChange = { onQueryChange(it) }, label = { Text("Ürün ara") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surface, focusedContainerColor = MaterialTheme.colorScheme.surface, unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.fillMaxWidth()) }
     item { Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf("Tümü", "Barınma", "Mutfak", "Ekipman").forEach { name -> FilterChip(selected = category == name, onClick = { onCategoryChange(name) }, label = { Text(name) }) }
+        listOf("Tümü", "Barınma", "Mutfak", "Ekipman").forEach { name -> FilterChip(selected = category == name, onClick = { onCategoryChange(name) }, label = { Text(name) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer), border = FilterChipDefaults.filterChipBorder(enabled = true, selected = category == name, borderColor = MaterialTheme.colorScheme.outlineVariant, selectedBorderColor = androidx.compose.ui.graphics.Color.Transparent)) }
     } }
     val filtered = products.filter { (category == "Tümü" || it.category == category) && it.name.contains(query, ignoreCase = true) }
     if (filtered.isEmpty() && !loading && error == null) item { Text(if (products.isEmpty()) "Mağazada henüz satışa açık ürün yok." else "Aramana uygun ürün bulunamadı.") }

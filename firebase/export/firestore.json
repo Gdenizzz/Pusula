@@ -2,7 +2,7 @@
   "format": "pusula-firestore-json",
   "version": 1,
   "sourceProject": "pusula-7d675",
-  "capturedAt": "2026-11-18T00:36:30.984Z",
+  "capturedAt": "2026-11-25T07:24:38.091Z",
   "anonymized": true,
   "documents": [
     {
@@ -12,7 +12,7 @@
         "fields": {
           "actorUid": {
             "type": "string",
-            "value": "demo-user-006"
+            "value": "demo-user-007"
           },
           "targetUid": {
             "type": "string",
@@ -73,6 +73,61 @@
             "type": "timestamp",
             "seconds": 1794470053,
             "nanoseconds": 53000000
+          }
+        }
+      }
+    },
+    {
+      "path": "orders/1oYHFbXZnafFVj5lEuRJ",
+      "data": {
+        "type": "map",
+        "fields": {
+          "totalKurus": {
+            "type": "integer",
+            "value": "119800"
+          },
+          "ownerUid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "items": {
+            "type": "array",
+            "values": [
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "2"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "headlamp"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Kafa Lambası"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "59900"
+                  }
+                }
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "status": {
+            "type": "string",
+            "value": "pending"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1795510463,
+            "nanoseconds": 143000000
           }
         }
       }
@@ -159,6 +214,61 @@
       }
     },
     {
+      "path": "orders/lJhuVpfcuQW8KBJHnkWa",
+      "data": {
+        "type": "map",
+        "fields": {
+          "totalKurus": {
+            "type": "integer",
+            "value": "89900"
+          },
+          "ownerUid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "items": {
+            "type": "array",
+            "values": [
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "1"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "bottle"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Termos"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "89900"
+                  }
+                }
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "status": {
+            "type": "string",
+            "value": "pending"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1795510745,
+            "nanoseconds": 354000000
+          }
+        }
+      }
+    },
+    {
       "path": "orders/XZJPoItvmQ7r85DyrZ6c",
       "data": {
         "type": "map",
@@ -214,6 +324,82 @@
             "type": "timestamp",
             "seconds": 1790942177,
             "nanoseconds": 838000000
+          }
+        }
+      }
+    },
+    {
+      "path": "orders/zkFSQwv7t2ZdjjkfQ1ss",
+      "data": {
+        "type": "map",
+        "fields": {
+          "totalKurus": {
+            "type": "integer",
+            "value": "539300"
+          },
+          "ownerUid": {
+            "type": "string",
+            "value": "demo-user-001"
+          },
+          "items": {
+            "type": "array",
+            "values": [
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "4"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "headlamp"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Kafa Lambası"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "59900"
+                  }
+                }
+              },
+              {
+                "type": "map",
+                "fields": {
+                  "quantity": {
+                    "type": "integer",
+                    "value": "3"
+                  },
+                  "productId": {
+                    "type": "string",
+                    "value": "cookset"
+                  },
+                  "name": {
+                    "type": "string",
+                    "value": "Kamp Tencere Seti"
+                  },
+                  "priceKurus": {
+                    "type": "integer",
+                    "value": "99900"
+                  }
+                }
+              }
+            ]
+          },
+          "customerName": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "status": {
+            "type": "string",
+            "value": "pending"
+          },
+          "createdAt": {
+            "type": "timestamp",
+            "seconds": 1795507441,
+            "nanoseconds": 224000000
           }
         }
       }
@@ -1085,8 +1271,8 @@
           },
           "updatedAt": {
             "type": "timestamp",
-            "seconds": 1794551445,
-            "nanoseconds": 70000000
+            "seconds": 1795528525,
+            "nanoseconds": 271000000
           }
         }
       }
@@ -1125,6 +1311,39 @@
       }
     },
     {
+      "path": "users/demo-user-006",
+      "data": {
+        "type": "map",
+        "fields": {
+          "uid": {
+            "type": "string",
+            "value": "demo-user-006"
+          },
+          "name": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "email": {
+            "type": "string",
+            "value": "ornek@example.invalid"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "value": true
+          },
+          "status": {
+            "type": "string",
+            "value": "active"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1795507880,
+            "nanoseconds": 133000000
+          }
+        }
+      }
+    },
+    {
       "path": "users/demo-user-003",
       "data": {
         "type": "map",
@@ -1153,6 +1372,39 @@
             "type": "timestamp",
             "seconds": 1794961509,
             "nanoseconds": 823000000
+          }
+        }
+      }
+    },
+    {
+      "path": "users/demo-user-008",
+      "data": {
+        "type": "map",
+        "fields": {
+          "uid": {
+            "type": "string",
+            "value": "demo-user-008"
+          },
+          "name": {
+            "type": "string",
+            "value": "Örnek Kullanıcı"
+          },
+          "email": {
+            "type": "string",
+            "value": "ornek@example.invalid"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "value": true
+          },
+          "status": {
+            "type": "string",
+            "value": "active"
+          },
+          "updatedAt": {
+            "type": "timestamp",
+            "seconds": 1795507882,
+            "nanoseconds": 998000000
           }
         }
       }

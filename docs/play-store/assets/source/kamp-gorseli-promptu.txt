@@ -1,0 +1,5 @@
+Use case: photorealistic-natural; Pusula mobile app bundled hero artwork.
+Tool: built-in image_gen (no CLI or API key).
+Final asset: pusula-kamp-hero.png, copied unchanged into Android drawable-nodpi/camp_forest_hero.png.
+Prompt:
+Create a photorealistic outdoor camping editorial photograph to be bundled as the hero background of the Turkish Pusula camping mobile app. Wide landscape 3:2 composition with safe cropping to a phone banner. An olive-green canvas tent and a warm ivory canvas tent in a pine forest clearing, amber autumn foliage, distant hazy mountains, natural late-afternoon sunlight, real fabric texture, a modest camping chair beside tents. Sophisticated outdoor lifestyle photography, natural earthy greens, amber and brown, believable photographic detail, no people. Keep the tents in the middle/right part and leave the lower left relatively quiet and darker for native app text overlay. The supplied user screenshot is only a mood reference: make an original scene, do not reproduce its typography or logos. Absolutely no text, lettering, branding, watermarks, frames or UI. Opaque image.

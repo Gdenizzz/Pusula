@@ -29,3 +29,7 @@ Bu komut hesap oluşturmaz ve gerçek Firebase'e yazmaz. Belgeleri verilen yolla
 Gerçek başka bir Firebase projesine yazma, hizmet hesabı ve açık proje doğrulaması gerektirir. Betik bunu varsayılan olarak engeller. Canlı Pusula veritabanına geri yükleme yapılmamıştır.
 
 İçeriği değiştirip yerel doğrulamayı tekrar çalıştırmak için `server` klasöründe `npm run test:rules` kullanın. Bu komut güvenlik kurallarını ve dışa aktarımın geri yüklenmesini izole `demo-*` projelerinde sınar.
+
+## Güncel teslim yedeği
+
+25 Kasım 2026: 21 ürün, 5 sipariş, 5 profil, 2 rol ve 1 denetim kaydı olmak üzere 34 Firestore belgesi; 7 hesabın anonim örnek metadatası. Güncel JSON izole emülatöre geri yüklenmiş ve bütün alan/türler karşılaştırılmıştır. Bu, dışa aktarım anının kopyasıdır; daha sonraki telefon testlerinde oluşan kayıtları kendiliğinden içermez.
