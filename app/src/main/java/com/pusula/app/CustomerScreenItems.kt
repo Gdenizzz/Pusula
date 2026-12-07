@@ -1,4 +1,4 @@
-package com.pusula.app
+                                                                                                                package com.pusula.app
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyListScope

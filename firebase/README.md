@@ -9,4 +9,4 @@
 
 Güncel `firestore.rules` yayımlanmadan yeni APK’nın hesap durumu okuması çalışmaz. Firebase Console’da Firestore → Rules bölümünden dosyanın tamamı yayımlanabilir; veya hizmet hesabının yetkisi varsa sunucunun PublishRules seçeneği kullanılabilir. Servis kurulumu ve sınırları için `../server/README.md` dosyasına bakın.
 
-Bu kaynak dosyalar veritabanı yedeği değildir. Teslim için gerçek veritabanı ve gerekli Authentication kayıtları uygun biçimde dışa aktarılmalıdır. Hizmet hesabı anahtarı ve parolalar teslim paketine eklenmez.
+`firestore.rules` ve `firestore.indexes.json` veritabanının güvenlik ve indeks ayarlarıdır; veri yedeği değildir. Hazırlanan veri yedeği `export/firestore.json` dosyasındadır. Bu dosya gerçek veritabanının 25 Kasım 2026 tarihli, kişisel bilgileri anonimleştirilmiş JSON kopyasıdır. `export/authentication-demo.json` örnek hesap metadatasını içerir; hesap parolalarını veya parola özetlerini içermez ve tek başına giriş yapılabilen hesapları geri yüklemez. Geri yükleme adımları `export/README.md` dosyasında açıklanmıştır. Hizmet hesabı anahtarı ve parolalar teslim paketine eklenmez.
